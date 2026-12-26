@@ -1,4 +1,5 @@
 import Zoom from './Zoom';
+import Benchmark from './Benchmark';
 
 const D = '/casos/revo';
 const PROTOTIPO = 'https://www.figma.com/proto/w8PfseLySXzT4QqEdZbK5M/REVO?node-id=565-6703&starting-point-node-id=565%3A6703&scaling=scale-down';
@@ -100,9 +101,10 @@ export default function Revo() {
           <figure className="md:col-span-2"><Zoom src={`${D}/journey.webp`} alt="Customer journey map de la app de reciclaje" className="rounded-3xl bg-white" /><figcaption className="mt-3 text-sm">Customer journey map</figcaption></figure>
           <figure className="md:col-span-6"><Zoom src={`${D}/canvas.webp`} alt="Value proposition canvas" className="rounded-3xl" /><figcaption className="mt-3 text-sm">Value proposition canvas</figcaption></figure>
         </div>
-        <div className="mt-20 grid items-center gap-10 md:grid-cols-[1fr_1.4fr]">
-          <div><h3 className="text-2xl font-bold md:text-3xl">Cinco apps bajo la lupa</h3><p className="mt-4 text-lg leading-relaxed">Como equipo comparamos Reciclapp, Cleanspot, Reapp, Airbnb y OLIO por funciones, heurísticas de Nielsen, accesibilidad y estilo. Airbnb y OLIO mostraron cómo resolver filtros, mapa y mensajería.</p></div>
-          <Zoom src={`${D}/benchmark-1.webp`} alt="Tabla comparativa de funciones y heurísticas de cinco aplicaciones" className="rounded-3xl" />
+        <div className="mt-20">
+          <h3 className="text-2xl font-bold md:text-3xl">Cinco apps bajo la lupa</h3>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed">Como equipo comparamos Reciclapp, Cleanspot, Reapp, Airbnb y OLIO. Airbnb y OLIO mostraron cómo resolver filtros, mapa y mensajería; ninguna ofrecía trazabilidad.</p>
+          <Benchmark />
         </div>
       </section>
 
