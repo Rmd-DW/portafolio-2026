@@ -1,0 +1,89 @@
+{
+  "character": "Rasty",
+  "animations": {
+    "izquierda": {
+      "sheet": "izquierda/izquierda-spritesheet.png",
+      "frameWidth": 420,
+      "frameHeight": 700,
+      "frames": 6,
+      "durationsMs": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ]
+    },
+    "derecha": {
+      "sheet": "derecha/derecha-spritesheet.png",
+      "frameWidth": 420,
+      "frameHeight": 700,
+      "frames": 6,
+      "durationsMs": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ]
+    },
+    "saltos": {
+      "sheet": "saltos/saltos-spritesheet.png",
+      "frameWidth": 420,
+      "frameHeight": 700,
+      "frames": 6,
+      "durationsMs": [
+        600,
+        180,
+        140,
+        220,
+        180,
+        600
+      ]
+    },
+    "reposo": {
+      "sheet": "reposo/reposo-spritesheet.png",
+      "frameWidth": 420,
+      "frameHeight": 700,
+      "frames": 6,
+      "durationsMs": [
+        1200,
+        220,
+        250,
+        120,
+        200,
+        900
+      ]
+    },
+    "fallo": {
+      "sheet": "fallo/fallo-spritesheet.png",
+      "frameWidth": 420,
+      "frameHeight": 700,
+      "frames": 6,
+      "durationsMs": [
+        650,
+        250,
+        450,
+        650,
+        700,
+        500
+      ]
+    },
+    "pensando": {
+      "sheet": "pensando/pensando-spritesheet.png",
+      "frameWidth": 420,
+      "frameHeight": 700,
+      "frames": 6,
+      "durationsMs": [
+        400,
+        250,
+        650,
+        550,
+        130,
+        900
+      ]
+    }
+  }
+}

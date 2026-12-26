@@ -1,0 +1,1 @@
+Rasty — 6 animaciones, 36 PNG transparentes. Cada fotograma mide 420 × 700 px. Cada hoja tiene 6 columnas de izquierda a derecha, sin separación (2520 × 700 px). Se incluyen GIFs y animaciones.json con tiempos en milisegundos.

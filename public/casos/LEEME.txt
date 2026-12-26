@@ -1,0 +1,19 @@
+MOCKUPS DE LOS CASOS DE ESTUDIO
+================================
+
+Deja aqui las imagenes exportadas desde Figma. Nombres esperados
+por el componente:
+
+  ion-landing.webp
+  plansat-dashboard.webp
+  revo-app.webp
+
+Recomendaciones de exportacion:
+
+- Formato WebP, calidad 85. Pesan la mitad que un PNG y se ven igual.
+- Exporta a 2x (retina). Un ancho de 1600px basta para la tarjeta.
+- Si el mockup tiene fondo blanco, enmarca la captura dentro de un
+  marco de dispositivo oscuro antes de exportar. Un bloque blanco
+  puro sobre el fondo #0A0D12 deslumbra y rompe la lectura.
+- Recorta el espacio muerto alrededor de la interfaz: la tarjeta ya
+  aporta su propio aire.

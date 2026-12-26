@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #080B10;
+    color: #FFFFFF;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Los casos de estudio (.caso) definen sus propios colores */
+  p:not(.caso *) {
+    color: #FFFFFF !important;
+  }
+
+  ::selection {
+    background-color: #2EE6FF;
+    color: #030407;
+  }
+
+  /* Foco visible en todo elemento interactivo */
+  :is(a, button):focus-visible {
+    outline: 3px solid #2EE6FF;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Futuristic Space Background Animations */
+@keyframes pulseSlow {
+  0%, 100% {
+    transform: scale(1) translate(0, 0);
+    opacity: 0.12;
+  }
+  50% {
+    transform: scale(1.18) translate(25px, -15px);
+    opacity: 0.22;
+  }
+}
+
+@keyframes driftSlow {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.08;
+  }
+  50% {
+    transform: translate(-30px, 30px) scale(1.12);
+    opacity: 0.16;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulseSlow 14s ease-in-out infinite;
+}
+
+.animate-drift-slow {
+  animation: driftSlow 18s ease-in-out infinite;
+}
