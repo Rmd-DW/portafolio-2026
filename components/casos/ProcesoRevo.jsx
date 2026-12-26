@@ -13,6 +13,17 @@ const LAMINAS = [
   ['Claudia Campos', 'Busca en el mapa en vez de filtrar', 3], ['Claudia Campos', 'Intenta deslizar la distancia', 3],
   ['Francisca Contreras', 'Busca activar la ubicación en el menú', 2], ['Francisca Contreras', 'Comparte la campaña sin problemas', 0],
 ];
+/* Pruebas en Maze: [título, qué mostró, dato] */
+const MAZE = [
+  ['Compartir: avance por pantalla', 'La mayor caída ocurre al crear la cuenta.', '27,8 % llegó al final'],
+  ['Registro', 'Intentaban escribir sus propios datos en el prototipo.', '74 % de clics erróneos'],
+  ['Campaña', 'La mitad tocó el ícono de compartir y la otra mitad, el texto.', '17 % de clics erróneos'],
+  ['Reciclar: avance por pantalla', 'La mayor caída ocurre en el mapa y los filtros.', '13,3 % llegó al final'],
+  ['Inicio', 'Se presionaban botones y no tarjetas.', '47 % de clics erróneos'],
+  ['Ubicación', 'Buscaban activarla por toda la pantalla.', null],
+  ['Mapa', 'Exploraban puntos que el prototipo aún no tenía activos.', '62 % de clics erróneos'],
+  ['Cómo resultó la tarea de reciclar', 'Aun con esas caídas, quienes respondieron la sintieron fácil.', '6,4 de 7'],
+];
 const EVOLUCION = [
   ['filtros', 'Filtros', 'El ícono solo no se entendía y había que pasar por tres ventanas.', 'Botón con ícono y texto, y un solo paso para filtrar.'],
   ['ubicacion', 'Ubicación', 'El aviso no decía dónde tocar y se buscaba en el menú inferior.', 'El mensaje indica la acción: "Presiona para activar ubicación".'],
@@ -22,6 +33,24 @@ const EVOLUCION = [
 /* [archivo, etiqueta, es del rediseño propio] */
 const ETAPAS = [['1', 'Wireframe del equipo', false], ['2', 'Versión probada', false], ['wf', 'Mi wireframe', true], ['3', 'Mi rediseño final', true]];
 const COLOR = ['bg-[#B9E5C9]', 'bg-[#A9CDF0]', 'bg-[#FFD966]', 'bg-[#F7B27A]'];
+
+const Carrusel = ({ titulo, texto, etiqueta, items }) => (
+  <div className="mx-auto mt-16 max-w-6xl">
+    <h3 className="px-6 text-2xl font-bold">{titulo}</h3>
+    <p className="mt-2 px-6 text-[#DDF3E8]">{texto}</p>
+    <ul tabIndex={0} aria-label={etiqueta} className="mt-6 flex snap-x scroll-px-6 gap-5 overflow-x-auto px-6 pb-5">
+      {items.map(({ src, alt, nombre, detalle, dato, color }) => (
+        <li key={src} className="w-[82vw] max-w-[440px] shrink-0 snap-start">
+          <Zoom src={`${D}/${src}.webp`} alt={alt} className="rounded-2xl" />
+          <p className="mt-3 font-bold">{nombre}</p>
+          <p className="mt-1 leading-snug text-[#DDF3E8]">{detalle}</p>
+          {dato && <span className={`mt-2 inline-block rounded-full px-3 py-1 text-sm font-bold text-[#17322A] ${color}`}>{dato}</span>}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+const num = (i) => String(i + 1).padStart(2, '0');
 
 /* El centro del caso: probar, encontrar el error y rediseñar. */
 export default function ProcesoRevo() {
@@ -43,21 +72,19 @@ export default function ProcesoRevo() {
             ))}
           </div>
         </div>
-        <div className="mx-auto mt-16 max-w-6xl">
-          <h3 className="px-6 text-2xl font-bold">Dónde falló el diseño con cada persona</h3>
-          <p className="mt-2 px-6 text-[#DDF3E8]">Desliza para ver las diez láminas y tócalas para ampliarlas.</p>
-          <ul tabIndex={0} aria-label="Láminas de las pruebas moderadas" className="mt-6 flex snap-x scroll-px-6 gap-5 overflow-x-auto px-6 pb-5">
-            {LAMINAS.map(([p, e, s], i) => (
-              <li key={i} className="w-[82vw] max-w-[440px] shrink-0 snap-start">
-                <Zoom src={`${D}/prueba-${String(i + 1).padStart(2, '0')}.webp`} alt={`Prueba moderada con ${p}: ${e}. Severidad ${s}`} className="rounded-2xl" />
-                <p className="mt-3 font-bold">{p}</p>
-                <p className="mt-1 leading-snug text-[#DDF3E8]">{e}</p>
-                <span className={`mt-2 inline-block rounded-full px-3 py-1 text-sm font-bold text-[#17322A] ${COLOR[s]}`}>Severidad {s}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 px-6 text-sm text-[#C9F2DF]">Severidad de 0 a 4: 0 no es un problema y 3 es un problema mayor, de prioridad alta.</p>
-        </div>
+        <Carrusel
+          titulo="Moderada: dónde falló el diseño con cada persona"
+          texto="Desliza para ver las diez láminas y tócalas para ampliarlas."
+          etiqueta="Láminas de las pruebas moderadas"
+          items={LAMINAS.map(([p, e, s], i) => ({ src: `prueba-${num(i)}`, alt: `Prueba moderada con ${p}: ${e}. Severidad ${s}`, nombre: p, detalle: e, dato: `Severidad ${s}`, color: COLOR[s] }))}
+        />
+        <p className="mx-auto mt-2 max-w-6xl px-6 text-sm text-[#C9F2DF]">Severidad de 0 a 4: 0 no es un problema y 3 es un problema mayor, de prioridad alta.</p>
+        <Carrusel
+          titulo="No moderada: dónde tocaron y dónde se fueron"
+          texto="Resultados de Maze: avance por tarea, mapas de calor y opinión de los participantes."
+          etiqueta="Láminas de las pruebas no moderadas"
+          items={MAZE.map(([t, e, d], i) => ({ src: `maze-${num(i)}`, alt: `Prueba no moderada, ${t}: ${e}${d ? ` ${d}` : ''}`, nombre: t, detalle: e, dato: d, color: 'bg-[#B9F27C]' }))}
+        />
       </section>
 
       <section id="wireframes" className="mx-auto max-w-6xl px-6 pt-20 md:pt-28">
