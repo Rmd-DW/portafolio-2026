@@ -23,7 +23,7 @@ export default function Revo() {
         <div className="bg-[#0B6B50] text-white">
           <div className="mx-auto grid max-w-6xl gap-4 px-6 py-8 md:grid-cols-2 md:gap-12">
             <p className="font-semibold">Proyecto académico de bootcamp · equipo de cinco personas</p>
-            <p className="leading-relaxed text-[#E6F7EF]">Mi rol: pruebas de usabilidad moderadas en la etapa inicial y, después, el rediseño del prototipo.</p>
+            <p className="leading-relaxed text-[#E6F7EF]">En el equipo hice las pruebas de usabilidad moderadas. Terminado el bootcamp, rediseñé el prototipo por mi cuenta.</p>
           </div>
         </div>
       </section>
@@ -112,7 +112,7 @@ export default function Revo() {
 
       <section className="bg-[#069C75] text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-28 pt-20 md:grid-cols-2">
-          <div><h2 className="text-3xl font-extrabold leading-tight md:text-5xl">Lo aprendido volvió al diseño</h2><p className="mt-5 text-xl font-medium leading-relaxed">La versión en alta fidelidad mejoró la jerarquía visual, la consistencia gráfica y la navegación entre pantallas.</p></div>
+          <div><h2 className="text-3xl font-extrabold leading-tight md:text-5xl">Lo aprendido volvió al diseño</h2><p className="mt-5 text-xl font-medium leading-relaxed">Mi rediseño, hecho por cuenta propia, mejoró la jerarquía visual, la consistencia gráfica y la navegación entre pantallas.</p></div>
           <ul className="mx-auto grid w-full max-w-[440px] grid-cols-2 gap-5">
             {[['inicio-2', 'marca'], ['proceso-1', 'inicio'], ['proceso-4', 'mapa de emprendedores'], ['agenda-3', 'retiro agendado']].map(([k, t], i) => (
               <li key={k} className={i % 2 ? 'translate-y-8' : ''}><img src={`${D}/${k}.webp`} alt={`Pantalla final de REVO: ${t}`} loading="lazy" className="h-auto w-full rounded-[28px]" /></li>

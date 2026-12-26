@@ -19,7 +19,7 @@ const EVOLUCION = [
   ['inicio', 'Inicio', 'No se reconocía la campaña y se presionaban botones antes que tarjetas.', 'Banner completo clicable y accesos con ícono y texto.'],
   ['campana', 'Campaña', 'Se tocaba el texto, no el botón flotante de compartir.', 'Botón "Compartir" a todo el ancho, con ícono y texto.'],
 ];
-const ETAPAS = ['Wireframe', 'Versión probada', 'Rediseño'];
+const ETAPAS = ['Wireframe', 'Versión probada', 'Mi rediseño'];
 const COLOR = ['bg-[#B9E5C9]', 'bg-[#A9CDF0]', 'bg-[#FFD966]', 'bg-[#F7B27A]'];
 
 /* El centro del caso: probar, encontrar el error y rediseñar. */
@@ -61,6 +61,7 @@ export default function ProcesoRevo() {
 
       <section id="evolucion" className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <h2 className="max-w-3xl text-3xl font-extrabold leading-tight text-[#0B4F3C] md:text-5xl">Cómo evolucionaron las pantallas</h2>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed">El wireframe y la versión probada son del equipo. El rediseño lo hice después, por mi cuenta, a partir de lo que mostraron las pruebas.</p>
         <div className="mt-12 grid gap-x-14 gap-y-16 md:grid-cols-2">
           {EVOLUCION.map(([k, t, antes, despues]) => (
             <article key={k}>
