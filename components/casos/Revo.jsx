@@ -1,5 +1,6 @@
 import Zoom from './Zoom';
 import Benchmark from './Benchmark';
+import Participantes from './Participantes';
 
 const D = '/casos/revo';
 const PROTOTIPO = 'https://www.figma.com/proto/w8PfseLySXzT4QqEdZbK5M/REVO?node-id=565-6703&starting-point-node-id=565%3A6703&scaling=scale-down';
@@ -163,6 +164,8 @@ export default function Revo() {
           <p className="mt-4 text-sm text-[#C9F2DF]">Severidad de 0 a 4, donde 3 es un problema mayor que conviene corregir con prioridad.</p>
         </div>
       </section>
+
+      <Participantes />
 
       <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <Titulo>Una segunda ronda, a distancia y con más personas</Titulo>
