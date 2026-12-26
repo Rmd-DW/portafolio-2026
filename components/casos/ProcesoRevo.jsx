@@ -19,7 +19,8 @@ const EVOLUCION = [
   ['inicio', 'Inicio', 'No se reconocía la campaña y se presionaban botones antes que tarjetas.', 'Banner completo clicable y accesos con ícono y texto.'],
   ['campana', 'Campaña', 'Se tocaba el texto, no el botón flotante de compartir.', 'Botón "Compartir" a todo el ancho, con ícono y texto.'],
 ];
-const ETAPAS = ['Wireframe', 'Versión probada', 'Mi rediseño'];
+/* [archivo, etiqueta, es del rediseño propio] */
+const ETAPAS = [['1', 'Wireframe del equipo', false], ['2', 'Versión probada', false], ['wf', 'Mi wireframe', true], ['3', 'Mi rediseño final', true]];
 const COLOR = ['bg-[#B9E5C9]', 'bg-[#A9CDF0]', 'bg-[#FFD966]', 'bg-[#F7B27A]'];
 
 /* El centro del caso: probar, encontrar el error y rediseñar. */
@@ -59,20 +60,29 @@ export default function ProcesoRevo() {
         </div>
       </section>
 
+      <section id="wireframes" className="mx-auto max-w-6xl px-6 pt-20 md:pt-28">
+        <h2 className="max-w-3xl text-3xl font-extrabold leading-tight text-[#0B4F3C] md:text-5xl">Mis wireframes en mediana fidelidad</h2>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed">Después de las pruebas rediseñé la app por mi cuenta. Partí por ordenar cada flujo antes de diseñar las pantallas nuevas.</p>
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <Zoom src={`${D}/wireframes-1.webp`} alt="Wireframes del rediseño: registro, onboarding, inicio y compartir en redes sociales" className="rounded-3xl" />
+          <Zoom src={`${D}/wireframes-2.webp`} alt="Wireframes del rediseño: selección de material, mapa, filtros, contacto y mensajes" className="rounded-3xl" />
+        </div>
+      </section>
+
       <section id="evolucion" className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <h2 className="max-w-3xl text-3xl font-extrabold leading-tight text-[#0B4F3C] md:text-5xl">Cómo evolucionaron las pantallas</h2>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed">El wireframe y la versión probada son del equipo. El rediseño lo hice después, por mi cuenta, a partir de lo que mostraron las pruebas.</p>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed">El primer wireframe y la versión probada son del equipo. El segundo wireframe y las pantallas finales son parte de mi rediseño.</p>
         <div className="mt-12 grid gap-x-14 gap-y-16 md:grid-cols-2">
           {EVOLUCION.map(([k, t, antes, despues]) => (
             <article key={k}>
               <h3 className="text-2xl font-bold">{t}</h3>
-              <ol className="mt-5 grid grid-cols-3 gap-3">
-                {ETAPAS.map((e, i) => (
-                  <li key={e}>
-                    <div className={`aspect-[9/16] overflow-hidden rounded-2xl bg-[#ECEFF3] ${i === 2 ? 'ring-4 ring-[#069C75]' : 'ring-1 ring-[#CFE6DA]'}`}>
-                      <img src={`${D}/evo-${k}-${i + 1}.webp`} alt={`${t}: ${e.toLowerCase()}`} loading="lazy" className={`h-full w-full ${i === 2 ? 'object-cover' : 'object-contain'}`} />
+              <ol className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-4">
+                {ETAPAS.map(([f, e, mio]) => (
+                  <li key={f}>
+                    <div className={`aspect-[9/16] overflow-hidden rounded-2xl bg-[#ECEFF3] ${mio ? 'ring-[3px] ring-[#069C75]' : 'ring-1 ring-[#CFE6DA]'}`}>
+                      <img src={`${D}/evo-${k}-${f}.webp`} alt={`${t}: ${e.toLowerCase()}`} loading="lazy" className={`h-full w-full ${mio ? 'object-cover' : 'object-contain'}`} />
                     </div>
-                    <p className={`mt-3 text-center text-sm font-semibold ${i === 2 ? 'text-[#0B6B50]' : ''}`}>{e}</p>
+                    <p className={`mt-3 text-center text-sm font-semibold leading-snug ${mio ? 'text-[#0B6B50]' : ''}`}>{e}</p>
                   </li>
                 ))}
               </ol>

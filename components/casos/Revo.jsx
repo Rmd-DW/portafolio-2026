@@ -96,13 +96,6 @@ export default function Revo() {
               ))}
             </div>
           </details>
-          <details className="rounded-2xl border border-[#CFE6DA]">
-            <summary className="cursor-pointer px-6 py-5 text-xl font-bold">Ver los wireframes en mediana fidelidad</summary>
-            <div className="grid gap-6 px-6 pb-6 md:grid-cols-2">
-              <Zoom src={`${D}/wireframes-1.webp`} alt="Wireframes de registro, onboarding y compartir en redes" className="rounded-3xl" />
-              <Zoom src={`${D}/wireframes-2.webp`} alt="Wireframes de selección de material, mapa, filtros y contacto" className="rounded-3xl" />
-            </div>
-          </details>
           <div className="pt-12">
             <h3 className="text-2xl font-bold md:text-3xl">Una marca con voz propia</h3>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed">La identidad parte de dos arquetipos, el mago y el disidente: transformar lo que hoy no funciona. De ahí sale un tono directo, franco, positivo, cercano y joven, con Nunito como tipografía.</p>
