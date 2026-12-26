@@ -59,8 +59,8 @@ export default function Benchmark() {
       </ul>
 
       <div className="mt-6 space-y-3">
-        {GRUPOS.map(([g, filas], n) => (
-          <details key={g} open={n === 0} className="rounded-2xl bg-white">
+        {GRUPOS.map(([g, filas]) => (
+          <details key={g} className="rounded-2xl bg-white">
             <summary className="cursor-pointer px-5 py-4 text-lg font-bold">{g} <span className="text-sm font-semibold text-[#5B6B64]">· {filas.length} criterios</span></summary>
             <div className="overflow-x-auto px-2 pb-3">
               <table className="w-full min-w-[640px] table-fixed border-collapse text-left">

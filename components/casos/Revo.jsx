@@ -1,6 +1,6 @@
 import Zoom from './Zoom';
 import Benchmark from './Benchmark';
-import Participantes from './Participantes';
+import ProcesoRevo from './ProcesoRevo';
 
 const D = '/casos/revo';
 const PROTOTIPO = 'https://www.figma.com/proto/w8PfseLySXzT4QqEdZbK5M/REVO?node-id=565-6703&starting-point-node-id=565%3A6703&scaling=scale-down';
@@ -11,44 +11,19 @@ const FLUJOS = [
   ['Coordinar el retiro', 'Contacto directo, mensajes y confirmación del agendamiento.', 'agenda', ['Contacto', 'Mensajes', 'Retiro agendado', 'Retiro agendado, alternativa']],
   ['Difundir y ganar', 'Compartir una campaña en redes entrega Greenpoints.', 'campana', ['Home', 'Campaña', 'Greenpoint']],
 ];
-const HALLAZGOS = [
-  [3, 'Los filtros bloqueaban el avance', 'Habilitar el menú y permitir seguir sin filtrar.'],
-  [3, 'Algunas personas no querían activar su ubicación', 'Ofrecer el listado de recicladores sin pedir el GPS.'],
-  [3, 'El ícono de filtros no se reconocía', 'Agregar un texto que indique su función y mejorar la jerarquía.'],
-  [3, 'El selector de distancia no se podía deslizar', 'Hacer que responda al gesto que la gente ya intenta.'],
-  [1, 'No se entendía cuál era la campaña', 'Titularla y hacer clicable todo el banner.'],
-];
-const PRUEBAS = [
-  ['Moderada', 'Cualitativa · en tiempo real', [
-    ['Con quiénes', '5 personas, en sesiones remotas y grabadas en Lookback, pensando en voz alta.'],
-    ['Tareas', 'Registrarse, elegir un material, contactar a un recolector y compartir una campaña.'],
-    ['Qué se midió', 'Tasa de éxito, tiempo por tarea, SEQ, SUS y severidad de cada problema.'],
-    ['Qué mostró', 'El modelo mental de las personas no era el del equipo, sobre todo en filtros, mapa y ubicación.'],
-  ]],
-  ['No moderada', 'Cuantitativa · a distancia', [
-    ['Con quiénes', '31 personas, cada una por su cuenta en Maze.'],
-    ['Tareas', 'Registrarse y compartir una campaña; buscar dónde reciclar cartón y contactar a una emprendedora.'],
-    ['Qué se midió', 'Abandono, clics erróneos, tiempo en pantalla y SUS.'],
-    ['Qué mostró', 'Hubo alto abandono y muchos clics erróneos, en parte por funciones que el prototipo aún no tenía activas.'],
-  ]],
-];
 const Titulo = ({ children, claro }) => <h2 className={`max-w-3xl text-3xl font-extrabold leading-tight md:text-5xl ${claro ? 'text-white' : 'text-[#0B4F3C]'}`}>{children}</h2>;
 
 /* REVO: las pantallas primero; después, cómo se llegó a ellas. */
 export default function Revo() {
   return (
     <main className="caso bg-[#F7FAF6] text-[#17322A]">
-      <section className="relative overflow-hidden bg-[#0B6B50] text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:grid-cols-[1.1fr_1fr] md:py-24">
-          <div>
-            <h1 className="font-display text-6xl font-extrabold tracking-tight md:text-8xl">REVO</h1>
-            <p className="mt-6 max-w-lg text-xl leading-relaxed text-[#E6F7EF] md:text-2xl">Una app que conecta a quien quiere reciclar con emprendedores que usan ese material.</p>
-            <p className="mt-8 text-sm font-semibold text-[#C9F2DF]">Proyecto académico de bootcamp · equipo de cinco personas</p>
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#E6F7EF]">Mi rol: pruebas de usabilidad moderadas en la etapa inicial y, después, el rediseño del prototipo.</p>
-          </div>
-          <div className="flex justify-center gap-4" aria-hidden="true">
-            <img src={`${D}/proceso-1.webp`} alt="" className="mt-12 h-auto w-1/2 max-w-[230px] self-start rounded-[32px]" />
-            <img src={`${D}/agenda-3.webp`} alt="" className="mb-12 h-auto w-1/2 max-w-[230px] self-start rounded-[32px]" />
+      <section>
+        <h1 className="sr-only">REVO</h1>
+        <img src={`${D}/hero.webp`} alt="REVO, aplicación de reciclaje que conecta usuarios con emprendedores" width="1248" height="702" className="block w-full md:max-h-[78vh] md:object-cover" />
+        <div className="bg-[#0B6B50] text-white">
+          <div className="mx-auto grid max-w-6xl gap-4 px-6 py-8 md:grid-cols-2 md:gap-12">
+            <p className="font-semibold">Proyecto académico de bootcamp · equipo de cinco personas</p>
+            <p className="leading-relaxed text-[#E6F7EF]">Mi rol: pruebas de usabilidad moderadas en la etapa inicial y, después, el rediseño del prototipo.</p>
           </div>
         </div>
       </section>
@@ -77,6 +52,8 @@ export default function Revo() {
           <iframe title="Prototipo interactivo de REVO" src={EMBED} loading="lazy" allowFullScreen className="mx-auto h-[720px] w-[360px] max-w-full rounded-[32px] border border-[#CFE6DA]" />
         </div>
       </section>
+
+      <ProcesoRevo />
 
       <section className="bg-[#DFF3E7] py-20 md:py-28">
         <div className="mx-auto max-w-6xl px-6"><Titulo>El prototipo, flujo por flujo</Titulo></div>
@@ -109,79 +86,28 @@ export default function Revo() {
         </div>
       </section>
 
-      <section className="bg-white py-20 md:py-28">
-        <div className="mx-auto max-w-6xl px-6">
-          <Titulo>Tres tareas que ordenan toda la app</Titulo>
-          <div className="mt-12 space-y-12">
-            {[['registro', 'Registrarse'], ['reciclaje', 'Reciclar un material'], ['compartir', 'Compartir una campaña']].map(([k, t]) => (
-              <figure key={k}><figcaption className="mb-4 text-xl font-bold">{t}</figcaption><Zoom src={`${D}/flujo-${k}.webp`} alt={`Task flow: ${t}`} className="rounded-3xl bg-[#F8F8F8]" /></figure>
-            ))}
+      <section className="bg-white py-16">
+        <div className="mx-auto max-w-6xl space-y-4 px-6">
+          <details className="rounded-2xl border border-[#CFE6DA]">
+            <summary className="cursor-pointer px-6 py-5 text-xl font-bold">Ver los tres flujos de tareas</summary>
+            <div className="space-y-10 px-6 pb-6">
+              {[['registro', 'Registrarse'], ['reciclaje', 'Reciclar un material'], ['compartir', 'Compartir una campaña']].map(([k, t]) => (
+                <figure key={k}><figcaption className="mb-4 font-bold">{t}</figcaption><Zoom src={`${D}/flujo-${k}.webp`} alt={`Task flow: ${t}`} className="rounded-3xl bg-[#F8F8F8]" /></figure>
+              ))}
+            </div>
+          </details>
+          <details className="rounded-2xl border border-[#CFE6DA]">
+            <summary className="cursor-pointer px-6 py-5 text-xl font-bold">Ver los wireframes en mediana fidelidad</summary>
+            <div className="grid gap-6 px-6 pb-6 md:grid-cols-2">
+              <Zoom src={`${D}/wireframes-1.webp`} alt="Wireframes de registro, onboarding y compartir en redes" className="rounded-3xl" />
+              <Zoom src={`${D}/wireframes-2.webp`} alt="Wireframes de selección de material, mapa, filtros y contacto" className="rounded-3xl" />
+            </div>
+          </details>
+          <div className="pt-12">
+            <h3 className="text-2xl font-bold md:text-3xl">Una marca con voz propia</h3>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed">La identidad parte de dos arquetipos, el mago y el disidente: transformar lo que hoy no funciona. De ahí sale un tono directo, franco, positivo, cercano y joven, con Nunito como tipografía.</p>
           </div>
-          <h3 className="mt-20 text-2xl font-bold md:text-3xl">Wireframes en mediana fidelidad</h3>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <Zoom src={`${D}/wireframes-1.webp`} alt="Wireframes de registro, onboarding y compartir en redes" className="rounded-3xl" />
-            <Zoom src={`${D}/wireframes-2.webp`} alt="Wireframes de selección de material, mapa, filtros y contacto" className="rounded-3xl" />
-          </div>
         </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-        <Titulo>Cómo probamos: primero observar, después medir</Titulo>
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
-          {PRUEBAS.map(([t, sub, filas], i) => (
-            <article key={t} className="rounded-3xl bg-white p-8">
-              <p className="text-sm font-semibold text-[#0B6B50]">Ronda {i + 1} · {sub}</p>
-              <h3 className="mt-2 text-2xl font-bold md:text-3xl">{t}</h3>
-              <dl className="mt-6 space-y-5">
-                {filas.map(([k, v]) => (
-                  <div key={k}><dt className="text-sm font-bold text-[#0B4F3C]">{k}</dt><dd className="mt-1 text-lg leading-relaxed">{v}</dd></div>
-                ))}
-              </dl>
-            </article>
-          ))}
-        </div>
-        <p className="mt-8 max-w-2xl text-lg leading-relaxed">Lo que haríamos distinto: probar antes con un prototipo de wireframes, para corregir en pasos más pequeños.</p>
-      </section>
-
-      <section className="bg-[#0B4F3C] text-white">
-        <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-          <Titulo claro>Cinco personas bastaron para encontrar lo que fallaba</Titulo>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#DDF3E8]">En las pruebas moderadas la app gustó, pero cuatro problemas de los filtros y el mapa impedían terminar la tarea.</p>
-          <dl className="mt-12 grid gap-8 sm:grid-cols-3">
-            {[['83,2', 'SUS: usabilidad del sistema'], ['5,8 de 7', 'SEQ: facilidad de cada tarea'], ['60 %', 'Tasa de éxito']].map(([n, t]) => (
-              <div key={n} className="flex flex-col-reverse justify-end"><dt className="mt-2 text-[16px]">{t}</dt><dd className="text-5xl font-extrabold text-[#B9F27C] md:text-6xl">{n}</dd></div>
-            ))}
-          </dl>
-          <ul className="mt-14 divide-y divide-white/20 border-y border-white/20">
-            {HALLAZGOS.map(([s, p, r]) => (
-              <li key={p} className="grid gap-3 py-6 md:grid-cols-[130px_1fr_1fr] md:gap-8">
-                <span className={`h-fit w-fit rounded-full px-3 py-1 text-sm font-bold text-[#17322A] ${s === 3 ? 'bg-[#F7B27A]' : 'bg-[#A9CDF0]'}`}>Severidad {s}</span>
-                <span className="text-lg font-bold">{p}</span>
-                <span className="text-lg text-[#DDF3E8]">{r}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-sm text-[#C9F2DF]">Severidad de 0 a 4, donde 3 es un problema mayor que conviene corregir con prioridad.</p>
-        </div>
-      </section>
-
-      <Participantes />
-
-      <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-        <Titulo>Una segunda ronda, a distancia y con más personas</Titulo>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed">El equipo sumó pruebas no moderadas en Maze para medir las tareas de reciclar y compartir a mayor escala.</p>
-        <dl className="mt-10 grid gap-8 sm:grid-cols-2">
-          {[['31', 'participantes'], ['77,7', 'SUS, sobre el umbral de 68']].map(([n, t]) => (
-            <div key={n} className="flex flex-col-reverse justify-end"><dt className="mt-2 text-[16px]">{t}</dt><dd className="text-5xl font-extrabold text-[#0B6B50] md:text-6xl">{n}</dd></div>
-          ))}
-        </dl>
-        <ul className="mt-10 max-w-2xl list-disc space-y-2 pl-5 text-lg leading-relaxed">
-          <li>Las personas presionaban botones antes que tarjetas.</li>
-          <li>La activación de ubicación debía ofrecerse apenas se llegaba al mapa.</li>
-          <li>Convenían botones que combinaran texto e ícono.</li>
-        </ul>
-        <h3 className="mt-20 text-2xl font-bold md:text-3xl">Una marca con voz propia</h3>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed">La identidad parte de dos arquetipos, el mago y el disidente: transformar lo que hoy no funciona. De ahí sale un tono directo, franco, positivo, cercano y joven, con Nunito como tipografía.</p>
       </section>
 
       <section className="bg-[#069C75] text-white">
