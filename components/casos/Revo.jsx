@@ -16,6 +16,20 @@ const HALLAZGOS = [
   [3, 'El selector de distancia no se podía deslizar', 'Hacer que responda al gesto que la gente ya intenta.'],
   [1, 'No se entendía cuál era la campaña', 'Titularla y hacer clicable todo el banner.'],
 ];
+const PRUEBAS = [
+  ['Moderada', 'Cualitativa · en tiempo real', [
+    ['Con quiénes', '5 personas, en sesiones remotas y grabadas en Lookback, pensando en voz alta.'],
+    ['Tareas', 'Registrarse, elegir un material, contactar a un recolector y compartir una campaña.'],
+    ['Qué se midió', 'Tasa de éxito, tiempo por tarea, SEQ, SUS y severidad de cada problema.'],
+    ['Qué mostró', 'El modelo mental de las personas no era el del equipo, sobre todo en filtros, mapa y ubicación.'],
+  ]],
+  ['No moderada', 'Cuantitativa · a distancia', [
+    ['Con quiénes', '31 personas, cada una por su cuenta en Maze.'],
+    ['Tareas', 'Registrarse y compartir una campaña; buscar dónde reciclar cartón y contactar a una emprendedora.'],
+    ['Qué se midió', 'Abandono, clics erróneos, tiempo en pantalla y SUS.'],
+    ['Qué mostró', 'Hubo alto abandono y muchos clics erróneos, en parte por funciones que el prototipo aún no tenía activas.'],
+  ]],
+];
 const Titulo = ({ children, claro }) => <h2 className={`max-w-3xl text-3xl font-extrabold leading-tight md:text-5xl ${claro ? 'text-white' : 'text-[#0B4F3C]'}`}>{children}</h2>;
 
 /* REVO: las pantallas primero; después, cómo se llegó a ellas. */
@@ -106,6 +120,24 @@ export default function Revo() {
             <Zoom src={`${D}/wireframes-2.webp`} alt="Wireframes de selección de material, mapa, filtros y contacto" className="rounded-3xl" />
           </div>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+        <Titulo>Cómo probamos: primero observar, después medir</Titulo>
+        <div className="mt-12 grid gap-6 md:grid-cols-2">
+          {PRUEBAS.map(([t, sub, filas], i) => (
+            <article key={t} className="rounded-3xl bg-white p-8">
+              <p className="text-sm font-semibold text-[#0B6B50]">Ronda {i + 1} · {sub}</p>
+              <h3 className="mt-2 text-2xl font-bold md:text-3xl">{t}</h3>
+              <dl className="mt-6 space-y-5">
+                {filas.map(([k, v]) => (
+                  <div key={k}><dt className="text-sm font-bold text-[#0B4F3C]">{k}</dt><dd className="mt-1 text-lg leading-relaxed">{v}</dd></div>
+                ))}
+              </dl>
+            </article>
+          ))}
+        </div>
+        <p className="mt-8 max-w-2xl text-lg leading-relaxed">Lo que haríamos distinto: probar antes con un prototipo de wireframes, para corregir en pasos más pequeños.</p>
       </section>
 
       <section className="bg-[#0B4F3C] text-white">
