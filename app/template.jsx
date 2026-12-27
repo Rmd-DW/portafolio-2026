@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { registrar } from '@/components/casos/historial';
 
 /* Transición suave al cambiar de página (landing ↔ casos).
-   Solo opacidad: un transform aquí rompería los elementos fixed (cabecera, menú, Rasty). */
+   Solo opacidad: un transform aquí rompería los elementos fixed (cabecera, menú). */
 export default function Template({ children }) {
   const ruta = usePathname();
   useEffect(() => registrar(ruta), [ruta]);

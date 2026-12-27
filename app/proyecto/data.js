@@ -1,5 +1,3 @@
-import { ArrowUpRight } from 'lucide-react';
-
 /* Filtros de la sección Proyectos. Cada proyecto indica los suyos en `tipos`. */
 export const FILTROS = [
   ['todos', 'Todos'],
@@ -19,8 +17,6 @@ export const PROJECTS_DATA = [
       'Mi proyecto de título: de la investigación con estudiantes y docentes a un prototipo con lecciones, atlas interactivo y desafíos, probado con 24 personas.',
     image: '/casos/anato/cubierta.webp',
     tags: ['UX RESEARCH', 'APP MÓVIL', 'GAMIFICACIÓN'],
-    ctaText: 'Ver caso de estudio',
-    ctaIcon: ArrowUpRight,
   },
   {
     id: 'project-5',
@@ -32,8 +28,6 @@ export const PROJECTS_DATA = [
       'Diseño UX/UI y front-end en React Native de una app para reportar, informarse y encontrar ayuda, con la seguridad de la usuaria primero.',
     image: '/casos/appano/cubierta.webp',
     tags: ['APP MÓVIL', 'UX/UI', 'REACT NATIVE'],
-    ctaText: 'Ver caso de estudio',
-    ctaIcon: ArrowUpRight,
   },
   {
     id: 'project-4',
@@ -45,8 +39,6 @@ export const PROJECTS_DATA = [
       'Nueva marca, lineamientos y sitio bilingüe en Joomla para el Centro de Derecho, Regulación y Economía Sustentable de la U. de Valparaíso.',
     image: '/casos/cedres/cubierta.webp',
     tags: ['BRANDING', 'UI', 'JOOMLA'],
-    ctaText: 'Ver caso de estudio',
-    ctaIcon: ArrowUpRight,
   },
   {
     id: 'project-2',
@@ -58,8 +50,17 @@ export const PROJECTS_DATA = [
       'Plataforma abierta para explorar datos históricos de incendios, desarrollada para la Facultad de Ciencias de la U. de Valparaíso.',
     image: '/casos/plansat/cubierta.webp',
     tags: ['UX RESEARCH', 'DASHBOARD', 'MAZE'],
-    ctaText: 'Ver caso de estudio',
-    ctaIcon: ArrowUpRight,
+  },
+  {
+    id: 'project-7',
+    slug: 'fave',
+    tipos: ['web'],
+    title: 'FAVE CHILE',
+    subtitle: 'Mapa de prioridades de conservación',
+    description:
+      'Marca, diseño de producto y front-end de una plataforma que ayuda a identificar qué zonas de vegetación xerofítica proteger primero.',
+    image: '/casos/fave/cubierta.webp',
+    tags: ['BRANDING', 'UX/UI', 'BOOTSTRAP'],
   },
   {
     id: 'project-1',
@@ -71,8 +72,6 @@ export const PROJECTS_DATA = [
       'Identidad visual, diseño y desarrollo front-end de la landing de una empresa de equipamiento de defensa.',
     image: '/casos/ion-chile/cubierta.webp',
     tags: ['BRANDING', 'UI', 'FRONT-END'],
-    ctaText: 'Ver caso de estudio',
-    ctaIcon: ArrowUpRight,
   },
   {
     id: 'project-3',
@@ -84,7 +83,5 @@ export const PROJECTS_DATA = [
       'De la investigación al prototipo en alta fidelidad de una app que une a vecinos con emprendedores y recicladores.',
     image: '/casos/revo/cubierta.webp',
     tags: ['APP MÓVIL', 'DESIGN THINKING', 'PROTOTIPO'],
-    ctaText: 'Ver caso de estudio',
-    ctaIcon: ArrowUpRight,
   },
 ];

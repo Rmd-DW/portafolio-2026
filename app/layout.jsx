@@ -16,6 +16,7 @@ const unbounded = Unbounded({
 });
 
 export const metadata = {
+  metadataBase: new URL('https://robertomunizaga.dev'),
   title: 'Roberto Munizaga — Diseñador UX/UI & Desarrollador Front-end',
   description:
     'Diseñador integral especializado en UX/UI y desarrollo de productos digitales accesibles, intuitivos y de alto impacto.',
@@ -46,14 +47,14 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#0A0D12',
+  themeColor: '#080B10',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" className="scroll-smooth">
+    <html lang="es">
       <body
-        className={`${montserrat.variable} ${unbounded.variable} font-sans bg-[#0A0D12] text-[#94A3B8] antialiased selection:bg-[#06b6d4] selection:text-[#06080C]`}
+        className={`${montserrat.variable} ${unbounded.variable} font-sans bg-[#080B10] text-white antialiased`}
       >
         {children}
       </body>

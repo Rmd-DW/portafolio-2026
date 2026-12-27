@@ -17,11 +17,6 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Los casos de estudio (.caso) definen sus propios colores */
-  p:not(.caso *) {
-    color: #FFFFFF !important;
-  }
-
   ::selection {
     background-color: #2EE6FF;
     color: #030407;
