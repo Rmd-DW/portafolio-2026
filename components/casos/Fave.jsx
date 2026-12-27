@@ -128,14 +128,10 @@ export default function Fave() {
       <section id="marca" className="scroll-mt-16 bg-white">
         <div className={seccion}>
           <H2>Marca: un cactus que también es territorio</H2>
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <div className="mt-10 grid gap-5 sm:grid-cols-3">
             <img src={`${D}/logo-fondo-verde.webp`} alt="Logo FAVE Chile en blanco sobre verde" loading="lazy" className="w-full rounded-lg" />
             <img src={`${D}/logo-verde.webp`} alt="Logo FAVE Chile en verde sobre blanco" loading="lazy" className="w-full rounded-lg border border-[#D5D8CD]" />
             <img src={`${D}/isologo.webp`} alt="Isologo circular con el cactus" loading="lazy" className="w-full rounded-lg border border-[#D5D8CD]" />
-            <figure>
-              <img src={`${D}/exploracion-hexagono.webp`} alt="Exploración de logo con el cactus dentro de un hexágono" loading="lazy" className="w-full rounded-lg border border-[#D5D8CD]" />
-              <figcaption className="mt-3 text-sm text-[#50574A]">Exploración con hexágono, la forma de la malla del mapa</figcaption>
-            </figure>
           </div>
           <Decisiones className="mt-12" items={[
             ['Cactus de líneas paralelas', 'Identifica de inmediato la vegetación que estudia el proyecto, y sus trazos recuerdan las curvas de nivel de un mapa.'],

@@ -181,10 +181,8 @@ export default function FuturisticSpaceBackground() {
 
   return (
     <div className="absolute inset-0 z-[2] overflow-hidden pointer-events-none">
-      {/* Deep Space Ambient Nebula Glows */}
-      <div className="absolute -top-36 -left-28 w-[520px] h-[520px] rounded-full bg-accent/10 blur-[130px] animate-pulse-slow" />
-      <div className="absolute top-1/4 -right-28 w-[480px] h-[480px] rounded-full bg-[#00F0FF]/8 blur-[130px] animate-drift-slow" />
-      <div className="absolute -bottom-24 left-1/3 w-[400px] h-[400px] rounded-full bg-[#0369a1]/15 blur-[120px]" />
+      {/* Un solo resplandor estático detrás de la composición orbital */}
+      <div className="absolute right-[-10%] top-[10%] h-[560px] w-[560px] rounded-full bg-accent/[0.07] blur-[120px]" />
 
       {/* Subtle Space Grid Shimmer */}
       <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#2EE6FF_1px,transparent_1px)] [background-size:36px_36px]" />

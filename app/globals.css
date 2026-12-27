@@ -12,21 +12,33 @@
   }
 
   body {
-    background-color: #080B10;
-    color: #FFFFFF;
+    background-color: #080B11;
+    color: #F5F7FA;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background-color: #2EE6FF;
-    color: #030407;
+    background-color: #32DDF5;
+    color: #080B11;
   }
 
-  /* Foco visible en todo elemento interactivo */
-  :is(a, button):focus-visible {
-    outline: 3px solid #2EE6FF;
-    outline-offset: 4px;
-    border-radius: 4px;
+  /* Foco visible y consistente en todo elemento interactivo */
+  :is(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid #32DDF5;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  /* Contenedor común: 1280 px máx., márgenes de 20/32/48 px. */
+  .contenedor {
+    @apply mx-auto w-full max-w-contenido px-5 sm:px-8 lg:px-12;
+  }
+  /* Etiqueta técnica en mono: sección, categoría, dato. */
+  .etiqueta {
+    @apply font-mono text-[12px] font-medium uppercase tracking-[0.14em] text-t2;
   }
 }
 
@@ -34,37 +46,7 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* Futuristic Space Background Animations */
-@keyframes pulseSlow {
-  0%, 100% {
-    transform: scale(1) translate(0, 0);
-    opacity: 0.12;
-  }
-  50% {
-    transform: scale(1.18) translate(25px, -15px);
-    opacity: 0.22;
-  }
-}
-
-@keyframes driftSlow {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.08;
-  }
-  50% {
-    transform: translate(-30px, 30px) scale(1.12);
-    opacity: 0.16;
-  }
-}
-
-.animate-pulse-slow {
-  animation: pulseSlow 14s ease-in-out infinite;
-}
-
-.animate-drift-slow {
-  animation: driftSlow 18s ease-in-out infinite;
 }

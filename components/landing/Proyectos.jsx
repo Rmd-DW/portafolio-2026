@@ -1,85 +1,110 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { PROJECTS_DATA, FILTROS } from '@/app/proyecto/data';
-import { Reveal } from './Animaciones';
-import { EASE } from './datos';
-
-function ProjectCard({ project }) {
-  const ref = useRef(null);
-  const move = (e) => {
-    const r = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty('--x', `${e.clientX - r.left}px`);
-    ref.current.style.setProperty('--y', `${e.clientY - r.top}px`);
-  };
-  return (
-    <motion.article
-      ref={ref}
-      onMouseMove={move}
-      whileHover={{ y: -6 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-      className={`group relative h-full overflow-hidden rounded-3xl border border-[#1F2A3D] bg-[#101722] transition-colors duration-300 hover:border-accent/50 focus-within:border-accent`}
-    >
-      <div
-        className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: 'radial-gradient(420px circle at var(--x) var(--y), rgba(46,230,255,0.12), transparent 60%)' }}
-        aria-hidden="true"
-      />
-      <Link href={`/proyecto/${project.slug}`} className="relative z-20 flex h-full flex-col focus-visible:outline-none">
-        <div className="relative aspect-[16/9] overflow-hidden">
-          <img
-            src={project.image}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-          />
-          {project.tipos.includes('academico') && (
-            <span className="absolute left-3 top-3 rounded-full border border-accent/50 bg-[#06080C]/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-accent">
-              Proyecto académico
-            </span>
-          )}
-        </div>
-        <div className="flex flex-grow flex-col p-6">
-          <h3 className="text-2xl font-extrabold tracking-tight text-white">{project.title}</h3>
-          <p className="mt-1 text-sm font-semibold text-accent/90">{project.subtitle}</p>
-          <p className="mt-4 flex-grow text-[15px] leading-relaxed text-[#CBD5E1]">{project.description}</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {project.tags.map((tag) => (
-              <span key={tag} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#CBD5E1] transition-colors duration-300 group-hover:border-accent/30 group-hover:text-white">
-                {tag}
-              </span>
-            ))}
-          </div>
-          <span className="mt-7 inline-flex items-center gap-3 text-sm font-bold text-white">
-            <span className="relative">
-              Ver caso de estudio
-              <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-500 ease-out group-hover:scale-x-100" />
-            </span>
-            <span className="grid h-9 w-9 place-items-center rounded-full border border-accent/40 text-accent transition-all duration-300 group-hover:rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-[#06080C]">
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </span>
-        </div>
-      </Link>
-    </motion.article>
-  );
-}
+import Escena from './Escena';
+import { OrbitaMarca, nombrar } from './Orbita';
+import { EASE, DUR } from './datos';
 
 /* Se guarda fuera del componente para que el filtro siga puesto al volver desde un caso. */
 let filtroGuardado = 'todos';
 
-/* Grilla de proyectos con filtros. Las tarjetas se reacomodan con animación. */
+const Academico = () => (
+  <span className="absolute left-3 top-3 z-10 rounded-full bg-[#080B11]/85 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-t1 backdrop-blur-sm">
+    Proyecto académico
+  </span>
+);
+
+const Cta = ({ grande }) => (
+  <span className={`mt-auto inline-flex items-center gap-2 pt-6 font-semibold text-t1 ${grande ? 'text-base' : 'text-[15px]'}`}>
+    <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-350 ease-out-expo group-hover:bg-[length:100%_1px]">
+      Ver caso de estudio
+    </span>
+    <ArrowUpRight className="h-4 w-4 text-accent transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+  </span>
+);
+
+/* Rol + dimensiones del sistema orbital que toca el proyecto. */
+const Rol = ({ p }) => (
+  <dl className="mt-5 flex items-start justify-between gap-4 border-t border-line pt-4 text-sm">
+    <div>
+      <dt className="etiqueta !text-[11px]">Mi rol</dt>
+      <dd className="mt-1.5 text-t1">{p.rol}</dd>
+    </div>
+    <div className="shrink-0">
+      <dt className="sr-only">Dimensiones</dt>
+      <dd className="flex items-center gap-2" title={nombrar(p.dimensiones)}>
+        <span className="sr-only">{nombrar(p.dimensiones)}</span>
+        <OrbitaMarca activas={p.dimensiones} size={26} />
+      </dd>
+    </div>
+  </dl>
+);
+
+/* Formato horizontal: el destacado y cualquier proyecto que quede solo en su fila. */
+function Horizontal({ p, grande }) {
+  return (
+    <Link href={`/proyecto/${p.slug}`} className="group grid gap-6 rounded-[28px] focus-visible:outline-offset-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+      <div className={`relative overflow-hidden rounded-[22px] border border-line lg:col-span-7 ${grande ? 'aspect-[16/11]' : 'aspect-[16/10]'}`}>
+        {p.tipos.includes('academico') && <Academico />}
+        <Escena visual={p.visual} tamano={grande ? 'grande' : 'normal'} />
+      </div>
+      <div className="flex flex-col lg:col-span-5">
+        <p className="etiqueta">{p.categoria}</p>
+        <h3 className={`mt-3 font-display font-extrabold tracking-tight text-t1 transition-colors duration-200 group-hover:text-accent ${grande ? 'text-d-h2' : 'text-d-h3'}`}>{p.title}</h3>
+        <p className="mt-4 text-b-lg text-t2 [text-wrap:pretty]">{p.description}</p>
+        <Rol p={p} />
+        <Cta grande={grande} />
+      </div>
+    </Link>
+  );
+}
+
+/* Formato vertical: secundarios (con descripción) y compactos (sin ella). */
+function Vertical({ p, compacto }) {
+  return (
+    <Link href={`/proyecto/${p.slug}`} className="group flex h-full flex-col rounded-[24px] focus-visible:outline-offset-8">
+      <div className={`relative overflow-hidden rounded-[20px] border border-line ${compacto ? 'aspect-[4/3]' : 'aspect-[16/11]'}`}>
+        {p.tipos.includes('academico') && <Academico />}
+        <Escena visual={p.visual} />
+      </div>
+      <div className="flex flex-grow flex-col pt-5">
+        <p className="etiqueta">{p.categoria}</p>
+        <h3 className={`mt-2 font-display font-bold tracking-tight text-t1 transition-colors duration-200 group-hover:text-accent ${compacto ? 'text-2xl' : 'text-d-h3'}`}>{p.title}</h3>
+        <p className={`mt-3 text-t2 [text-wrap:pretty] ${compacto ? 'text-[15px] leading-relaxed' : 'text-base leading-relaxed'}`}>{compacto ? p.subtitle : p.description}</p>
+        <Rol p={p} />
+        <Cta />
+      </div>
+    </Link>
+  );
+}
+
+const aparecer = (i = 0) => ({
+  layout: true,
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  exit: { opacity: 0, transition: { duration: DUR.micro } },
+  viewport: { once: true, margin: '-40px' },
+  transition: { duration: DUR.revelar, delay: i * 0.06, ease: EASE, layout: { duration: DUR.transicion, ease: EASE } },
+});
+
+/* Jerarquía editorial: un destacado, dos secundarios y una grilla que siempre cierra la fila. */
 export default function Proyectos() {
   const [filtro, setFiltro] = useState(filtroGuardado);
   const elegir = (id) => { filtroGuardado = id; setFiltro(id); };
   const deTipo = (id) => PROJECTS_DATA.filter((p) => id === 'todos' || p.tipos.includes(id));
   const visibles = deTipo(filtro);
+  const [destacado, ...otros] = visibles;
+  const secundarios = otros.slice(0, 2);
+  const resto = otros.slice(2);
+  const colsResto = { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-2 lg:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' }[resto.length] || 'sm:grid-cols-2 lg:grid-cols-3';
+
   return (
     <>
-      <Reveal className="mb-10 flex flex-wrap gap-2.5" as="div">
+      <div role="group" aria-label="Filtrar proyectos" className="mb-12 flex flex-wrap gap-2 md:mb-16">
         {FILTROS.map(([id, nombre]) => {
           const activo = filtro === id;
           return (
@@ -88,31 +113,50 @@ export default function Proyectos() {
               type="button"
               aria-pressed={activo}
               onClick={() => elegir(id)}
-              className={`relative inline-flex h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition-colors duration-300 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${activo ? 'border-transparent text-[#06080C]' : 'border-white/15 text-[#CBD5E1] hover:border-accent/60 hover:text-white'}`}
+              className={`relative inline-flex h-11 items-center gap-2.5 rounded-full border px-5 text-sm font-medium transition-colors duration-200 active:scale-[0.97] ${activo ? 'border-transparent text-fondo' : 'border-line text-t2 hover:border-line-strong hover:text-t1'}`}
             >
-              {activo && <motion.span layoutId="filtro-activo" className="absolute -inset-px rounded-full bg-accent" transition={{ type: 'spring', stiffness: 380, damping: 32 }} aria-hidden="true" />}
+              {activo && <motion.span layoutId="filtro-activo" className="absolute -inset-px rounded-full bg-accent" transition={{ type: 'spring', stiffness: 420, damping: 36 }} aria-hidden="true" />}
               <span className="relative">{nombre}</span>
-              <span className={`relative text-xs tabular-nums ${activo ? 'text-[#06080C]/80' : 'text-[#94A3B8]'}`} aria-hidden="true">{deTipo(id).length}</span>
+              <span className={`relative font-mono text-xs tabular-nums ${activo ? 'text-fondo/75' : 'text-t3'}`} aria-hidden="true">{deTipo(id).length}</span>
             </button>
           );
         })}
-      </Reveal>
+      </div>
       <p className="sr-only" role="status">{`${visibles.length} proyectos`}</p>
-      <ul className="relative grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <AnimatePresence mode="popLayout">
-          {visibles.map((project, idx) => (
-            <motion.li
-              key={project.id}
-              layout
-              initial={{ opacity: 0, y: 24, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, margin: '-40px' }}
-              exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.2 } }}
-              transition={{ duration: 0.5, delay: (idx % 3) * 0.07, ease: EASE, layout: { duration: 0.45, ease: EASE } }}
-            >
-              <ProjectCard project={project} />
+
+      <ul className="space-y-16 md:space-y-24">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {destacado && (
+            <motion.li key={destacado.id} {...aparecer()}>
+              <Horizontal p={destacado} grande />
             </motion.li>
-          ))}
+          )}
+
+          {secundarios.length === 1 && (
+            <motion.li key={secundarios[0].id} {...aparecer()}>
+              <Horizontal p={secundarios[0]} />
+            </motion.li>
+          )}
+          {secundarios.length === 2 && (
+            <motion.li key={`sec-${secundarios.map((p) => p.id).join()}`} {...aparecer()}>
+              <ul className="grid gap-12 md:grid-cols-2 md:gap-8 lg:gap-10">
+                {secundarios.map((p) => <li key={p.id}><Vertical p={p} /></li>)}
+              </ul>
+            </motion.li>
+          )}
+
+          {resto.length === 1 && (
+            <motion.li key={resto[0].id} {...aparecer()}>
+              <Horizontal p={resto[0]} />
+            </motion.li>
+          )}
+          {resto.length > 1 && (
+            <motion.li key={`resto-${resto.map((p) => p.id).join()}`} {...aparecer()}>
+              <ul className={`grid gap-12 sm:gap-8 ${colsResto}`}>
+                {resto.map((p) => <li key={p.id}><Vertical p={p} compacto /></li>)}
+              </ul>
+            </motion.li>
+          )}
         </AnimatePresence>
       </ul>
     </>

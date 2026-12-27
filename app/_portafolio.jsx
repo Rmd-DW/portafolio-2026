@@ -2,32 +2,71 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, MotionConfig, useScroll, useSpring, useTransform } from 'framer-motion';
-import { Send, Mail, Phone, MapPin, Instagram, Download, ArrowRight, ArrowUpRight, ArrowDown, Check, Copy, Menu, X } from 'lucide-react';
+import { Send, Mail, Phone, MapPin, Download, ArrowRight, ArrowUpRight, ArrowDown, ArrowUp, Check, Copy, Menu, X, AlertCircle } from 'lucide-react';
 import FuturisticSpaceBackground from '@/components/landing/Fondo';
 import { Reveal, SectionHeader, Magnetic, Counter } from '@/components/landing/Animaciones';
-import { Concepto, Rotador } from '@/components/landing/Concepto';
+import { SistemaOrbital, OrbitaMarca, DIMENSIONES, DIM, PROPOSITO } from '@/components/landing/Orbita';
 import Proyectos from '@/components/landing/Proyectos';
-import { EASE, NAV, CIFRAS, SKILLS_DATA, EXPERIENCIA, SERVICES_DATA, TELEFONO, EMAIL, SOCIAL_LINKS } from '@/components/landing/datos';
+import {
+  EASE, DUR, NAV, CV, CIFRAS, DIMENSIONES_TEXTO, HERRAMIENTAS, EXPERIENCIA, FOTOS_CLASES,
+  SERVICIOS_PRINCIPALES, SERVICIOS_COMPLEMENTARIOS, TELEFONO, EMAIL, SOCIAL_LINKS,
+} from '@/components/landing/datos';
 
-/* ============================================================
-   COMPONENTE PRINCIPAL
-   ============================================================ */
+const SECCIONES = ['inicio', ...NAV.map((n) => n.id), 'contacto'];
+const VACIO = { name: '', email: '', message: '' };
+
+/* Validación del formulario: mensajes que dicen qué corregir, no solo que hay un error. */
+function validar(campo, valor) {
+  const v = valor.trim();
+  if (campo === 'name') return v ? '' : 'Escribe tu nombre para saber cómo dirigirme a ti.';
+  if (campo === 'email') {
+    if (!v) return 'Escribe tu correo para poder responderte.';
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Revisa el correo: debería verse como nombre@correo.cl.';
+  }
+  if (campo === 'message') return v.length >= 10 ? '' : 'Cuéntame un poco más: al menos 10 caracteres.';
+  return '';
+}
+
+/* Campo con etiqueta visible, ayuda y error vinculados para lectores de pantalla. */
+function Campo({ id, label, error, as = 'input', inputRef, ...props }) {
+  const Tag = as;
+  const errorId = `${id}-error`;
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-medium text-t1">{label}</label>
+      <Tag
+        id={id}
+        name={id}
+        ref={inputRef}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}
+        className={`w-full rounded-xl border bg-surface px-4 py-3.5 text-base text-t1 placeholder:text-t3 transition-colors duration-200 focus:outline-none focus-visible:outline-none ${error ? 'border-error focus:border-error' : 'border-line hover:border-line-strong focus:border-accent'} ${as === 'textarea' ? 'min-h-[160px] resize-y' : ''}`}
+        {...props}
+      />
+      {error && (
+        <p id={errorId} className="mt-2 flex items-start gap-1.5 text-sm text-error">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function Portafolio() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('inicio');
   const [scrolled, setScrolled] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [enviado, setEnviado] = useState(false);
+  const [formData, setFormData] = useState(VACIO);
+  const [errores, setErrores] = useState({});
+  const [estado, setEstado] = useState('idle'); // idle | enviando | ok | error
   const messageInputRef = useRef(null);
 
   const { scrollYProgress } = useScroll();
   const heroRef = useRef(null);
   const { scrollYProgress: heroP } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const heroY = useTransform(heroP, [0, 1], [0, 120]);
-  const heroO = useTransform(heroP, [0, 0.8], [1, 0]);
+  const heroY = useTransform(heroP, [0, 1], [0, 80]);
+  const heroO = useTransform(heroP, [0, 0.85], [1, 0]);
   const progreso = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.3 });
 
   const toastTimer = useRef(null);
@@ -40,11 +79,10 @@ export default function Portafolio() {
 
   // Sección activa del menú y cabecera compacta
   useEffect(() => {
-    const ids = ['inicio', 'proyectos', 'acerca', 'servicios', 'contacto'];
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
       const pos = window.scrollY + 160;
-      for (const id of ids) {
+      for (const id of SECCIONES) {
         const el = document.getElementById(id);
         if (el && pos >= el.offsetTop && pos < el.offsetTop + el.offsetHeight) {
           setActiveSection(id);
@@ -82,6 +120,8 @@ export default function Portafolio() {
 
   const handleCotizar = (serviceTitle) => {
     setFormData((prev) => ({ ...prev, message: `Hola Roberto, me gustaría cotizar ${serviceTitle.charAt(0).toLowerCase() + serviceTitle.slice(1)} para un proyecto.` }));
+    setErrores((e) => ({ ...e, message: '' }));
+    setEstado('idle');
     document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' });
     setTimeout(() => messageInputRef.current?.focus({ preventScroll: true }), 700);
   };
@@ -95,15 +135,35 @@ export default function Portafolio() {
     }
   };
 
+  const cambiar = (campo) => (e) => {
+    const valor = e.target.value;
+    setFormData((f) => ({ ...f, [campo]: valor }));
+    // Si el campo ya mostraba un error, se revalida mientras se escribe para quitarlo apenas se corrige.
+    if (errores[campo]) setErrores((er) => ({ ...er, [campo]: validar(campo, valor) }));
+  };
+  const alSalir = (campo) => (e) => {
+    if (e.target.value) setErrores((er) => ({ ...er, [campo]: validar(campo, e.target.value) }));
+  };
+
+  const mailtoRespaldo = `mailto:${EMAIL}?subject=${encodeURIComponent(`Contacto desde el portafolio - ${formData.name}`)}&body=${encodeURIComponent(`${formData.message}\n\n---\nDe: ${formData.name} (${formData.email})`)}`;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
     // Trampa anti-spam: las personas no ven este campo; si viene lleno, es un bot.
-    if (e.currentTarget.elements._honey?.value) {
-      setFormData({ name: '', email: '', message: '' });
-      setEnviado(true);
+    if (form.elements._honey?.value) {
+      setFormData(VACIO);
+      setEstado('ok');
       return;
     }
-    setIsSubmitting(true);
+    const nuevos = Object.fromEntries(Object.keys(VACIO).map((k) => [k, validar(k, formData[k])]));
+    setErrores(nuevos);
+    const primero = Object.keys(nuevos).find((k) => nuevos[k]);
+    if (primero) {
+      form.elements[primero]?.focus();
+      return;
+    }
+    setEstado('enviando');
     try {
       const response = await fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
         method: 'POST',
@@ -118,27 +178,26 @@ export default function Portafolio() {
         }),
       });
       if (!response.ok) throw new Error('Error en el envío');
-      setFormData({ name: '', email: '', message: '' });
-      setEnviado(true);
-      setTimeout(() => setEnviado(false), 4000);
+      setFormData(VACIO);
+      setEstado('ok');
     } catch {
-      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Contacto desde el portafolio - ${formData.name}`)}&body=${encodeURIComponent(`${formData.message}\n\n---\nDe: ${formData.name} (${formData.email})`)}`;
-      showToast('Abriendo tu correo para completar el envío');
-    } finally {
-      setIsSubmitting(false);
+      // No se borra lo escrito: la persona puede reintentar o enviarlo desde su correo.
+      setEstado('error');
     }
   };
 
-  const inputCls =
-    'peer w-full rounded-xl border border-[#1F2A3D] bg-[#0F1520] px-4 pb-3 pt-6 text-[15px] text-white placeholder-transparent transition-all duration-300 focus:border-accent focus:bg-[#111A27] focus:outline-none focus:ring-4 focus:ring-accent/10';
-  const labelCls =
-    'pointer-events-none absolute left-4 top-2 text-[11px] font-semibold uppercase tracking-wider text-[#8A97AB] transition-all duration-200 peer-placeholder-shown:top-[18px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:uppercase peer-focus:tracking-wider peer-focus:text-accent';
+  const linkNav = (activo) =>
+    `relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${activo ? 'text-t1' : 'text-t2 hover:text-t1'}`;
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen overflow-x-clip bg-[#080B10] font-sans text-[#94A3B8] selection:bg-accent selection:text-[#06080C]">
+      <div className="relative min-h-screen overflow-x-clip bg-fondo font-sans text-t2">
+        <a href="#proyectos" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-fondo">
+          Saltar a los proyectos
+        </a>
+
         {/* Barra de progreso de lectura */}
-        <motion.div style={{ scaleX: progreso }} className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-accent to-[#7DF3FF]" aria-hidden="true" />
+        <motion.div style={{ scaleX: progreso }} className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-accent" aria-hidden="true" />
 
         {/* Aviso. La región viva existe siempre para que el lector de pantalla anuncie cada mensaje. */}
         <p className="sr-only" role="status" aria-live="polite">{toastMessage}</p>
@@ -146,49 +205,49 @@ export default function Portafolio() {
           {toastMessage && (
             <motion.div
               aria-hidden="true"
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 15, scale: 0.95 }}
-              className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-accent bg-[#0E1520] px-5 py-3.5 text-white shadow-2xl shadow-accent/10 backdrop-blur-md"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              transition={{ duration: DUR.transicion, ease: EASE }}
+              className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-line bg-raised px-5 py-3.5 text-t1 shadow-2xl"
             >
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-accent/10 text-accent"><Check className="h-4 w-4 stroke-[2.5]" /></span>
-              <p className="text-sm font-medium text-white">{toastMessage}</p>
+              <Check className="h-4 w-4 text-accent" aria-hidden="true" />
+              <p className="text-sm font-medium text-t1">{toastMessage}</p>
             </motion.div>
           )}
         </AnimatePresence>
 
         {/* ============================ CABECERA ============================ */}
-        <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${scrolled ? 'border-b border-[#1F2A3D]/70 bg-[#080B10]/80 backdrop-blur-xl' : 'border-b border-transparent bg-transparent'}`}>
-          <div className={`mx-auto flex max-w-6xl items-center justify-between px-6 transition-all duration-500 ${scrolled ? 'h-16' : 'h-[76px]'}`}>
-            <a href="#inicio" className="group flex items-center" aria-label="Roberto Munizaga, ir al inicio">
-              <motion.span whileHover={{ rotate: -8, scale: 1.06 }} whileTap={{ scale: 0.92 }} className="grid h-10 w-10 place-items-center rounded-xl border border-[#1F2A3D] bg-[#0E1624] p-1.5 transition-colors group-hover:border-accent/60">
-                <img src="/logo.svg" alt="" className="h-full w-full object-contain" />
-              </motion.span>
+        <header className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-350 ${scrolled ? 'border-b border-line bg-fondo/85 backdrop-blur-xl' : 'border-b border-transparent bg-transparent'}`}>
+          <div className={`contenedor flex items-center justify-between transition-[height] duration-350 ${scrolled ? 'h-16' : 'h-[76px]'}`}>
+            <a href="#inicio" className="group flex items-center gap-3" aria-label="Roberto Munizaga, ir al inicio">
+              <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface p-1.5 transition-colors duration-200 group-hover:border-line-strong">
+                <img src="/logo.svg" alt="" width={52} height={48} className="h-full w-full object-contain" />
+              </span>
+              <span className="hidden leading-tight sm:block">
+                <span className="block font-display text-[15px] font-bold text-t1">Roberto Munizaga</span>
+                <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-t3">Product Designer</span>
+              </span>
             </a>
 
             <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
               {NAV.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  aria-current={activeSection === item.id ? 'true' : undefined}
-                  className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 ${activeSection === item.id ? 'text-white' : 'text-[#94A3B8] hover:text-white'}`}
-                >
+                <a key={item.id} href={`#${item.id}`} aria-current={activeSection === item.id ? 'true' : undefined} className={linkNav(activeSection === item.id)}>
                   {activeSection === item.id && (
-                    <motion.span layoutId="navPill" transition={{ type: 'spring', stiffness: 380, damping: 32 }} className="absolute inset-0 -z-10 rounded-full border border-accent/30 bg-accent/10" />
+                    <motion.span layoutId="navPill" transition={{ type: 'spring', stiffness: 420, damping: 36 }} className="absolute inset-0 -z-10 rounded-full bg-raised" />
                   )}
                   {item.label}
                 </a>
               ))}
-              <Magnetic href="#contacto" className="ml-3 rounded-full bg-accent px-5 py-2 text-sm font-bold text-[#06080C] transition-shadow duration-300 hover:shadow-[0_0_24px_rgba(46,230,255,0.45)]">
+              <Magnetic href="#contacto" className="ml-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-fondo transition-colors duration-200 hover:bg-accent-hover">
                 Contacto
               </Magnetic>
             </nav>
 
-            <button ref={menuBtnRef} type="button" onClick={() => setMobileMenuOpen((o) => !o)} className="relative z-50 grid h-11 w-11 place-items-center text-white md:hidden" aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={mobileMenuOpen} aria-controls="menu-movil">
+            <button ref={menuBtnRef} type="button" onClick={() => setMobileMenuOpen((o) => !o)} className="relative z-50 grid h-11 w-11 place-items-center rounded-xl text-t1 md:hidden" aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={mobileMenuOpen} aria-controls="menu-movil">
               <AnimatePresence mode="wait" initial={false}>
-                <motion.span key={mobileMenuOpen ? 'x' : 'm'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }} className="block">
-                  {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                <motion.span key={mobileMenuOpen ? 'x' : 'm'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: DUR.micro }} className="block">
+                  {mobileMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
                 </motion.span>
               </AnimatePresence>
             </button>
@@ -201,379 +260,416 @@ export default function Portafolio() {
             <motion.div
               ref={menuRef}
               id="menu-movil"
-              initial={{ clipPath: 'circle(0% at calc(100% - 40px) 38px)' }}
-              animate={{ clipPath: 'circle(150% at calc(100% - 40px) 38px)' }}
-              exit={{ clipPath: 'circle(0% at calc(100% - 40px) 38px)' }}
-              transition={{ duration: 0.6, ease: EASE }}
-              className="fixed inset-0 z-30 flex flex-col justify-center bg-[#080B10]/[0.97] px-8 backdrop-blur-xl md:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: DUR.transicion, ease: EASE }}
+              className="fixed inset-0 z-30 flex flex-col bg-fondo px-5 pb-8 pt-24 md:hidden"
             >
-              <nav className="flex flex-col gap-2" aria-label="Móvil">
+              <nav className="flex flex-col" aria-label="Móvil">
                 {[...NAV, { id: 'contacto', label: 'Contacto' }].map((item, i) => (
                   <motion.a
                     key={item.id}
                     href={`#${item.id}`}
                     onClick={() => setMobileMenuOpen(false)}
-                    initial={{ opacity: 0, x: -30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.15 + i * 0.06, duration: 0.5, ease: EASE }}
-                    className={`flex items-center justify-between border-b border-white/10 py-4 text-3xl font-extrabold tracking-tight ${activeSection === item.id ? 'text-accent' : 'text-white'}`}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 + i * 0.04, duration: DUR.transicion, ease: EASE }}
+                    className={`flex min-h-[60px] items-center justify-between border-b border-line font-display text-3xl font-bold tracking-tight ${activeSection === item.id ? 'text-accent' : 'text-t1'}`}
                   >
                     {item.label}
-                    <ArrowRight className="h-6 w-6 opacity-40" aria-hidden="true" />
+                    <ArrowRight className="h-5 w-5 text-t3" aria-hidden="true" />
                   </motion.a>
                 ))}
               </nav>
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mt-10 flex gap-3">
-                {SOCIAL_LINKS.map((s) => (
-                  <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} className="grid h-12 w-12 place-items-center rounded-xl border border-[#1F2A3D] text-[#CBD5E1]">
-                    <s.icon className="h-5 w-5" aria-hidden="true" />
-                  </a>
-                ))}
-              </motion.div>
+              <div className="mt-auto space-y-4">
+                <a href={CV} download="CV_Roberto_Munizaga.pdf" className="flex h-12 items-center justify-center gap-2 rounded-full border border-line-strong text-sm font-semibold text-t1">
+                  <Download className="h-4 w-4" aria-hidden="true" /> Descargar CV
+                </a>
+                <div className="flex gap-3">
+                  {SOCIAL_LINKS.map((s) => (
+                    <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.name} (se abre en otra pestaña)`} className="grid h-12 flex-1 place-items-center rounded-xl border border-line text-t2">
+                      <s.icon className="h-5 w-5" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
 
         {/* Todo lo que queda detrás del menú móvil: se vuelve inactivo mientras el menú está abierto */}
         <div ref={contenidoRef}>
-        {/* ============================ HERO ============================ */}
-        <section id="inicio" ref={heroRef} className="relative flex min-h-[100svh] items-center overflow-hidden pb-16 pt-32">
-          <img src="/images/bg-img.webp" alt="" width={1171} height={730} fetchpriority="high" decoding="async" className="absolute inset-0 z-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 z-[1] bg-gradient-to-b from-[#080B10]/70 via-[#080B10]/50 to-[#080B10]" />
-          <FuturisticSpaceBackground />
+          <main>
+            {/* ============================ HERO ============================ */}
+            <section id="inicio" ref={heroRef} aria-labelledby="titulo-hero" className="relative flex min-h-[100svh] items-center overflow-hidden pb-20 pt-28 md:pt-32">
+              <img src="/images/bg-img.webp" alt="" width={1171} height={730} fetchPriority="high" decoding="async" className="absolute inset-0 z-0 h-full w-full object-cover opacity-70" />
+              <div className="absolute inset-0 z-[1] bg-gradient-to-b from-fondo/80 via-fondo/40 to-fondo" />
+              <FuturisticSpaceBackground />
 
-          <motion.div style={{ y: heroY, opacity: heroO }} className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 px-6 lg:grid-cols-[1.15fr_1fr]">
-            <div className="min-w-0">
-              <motion.span
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: EASE }}
-                className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#CBD5E1] backdrop-blur"
-              >
-                <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" /><span className="relative inline-flex h-2 w-2 rounded-full bg-accent" /></span>
-                Diseñador UX/UI y desarrollador front-end · Viña del Mar
-              </motion.span>
+              <motion.div style={{ y: heroY, opacity: heroO }} className="contenedor relative z-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-6">
+                <div className="min-w-0 lg:col-span-7">
+                  <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.revelar, ease: EASE }} className="etiqueta flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="flex items-center gap-2 text-t1"><span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" /> Product Designer</span>
+                    <span className="text-line-strong" aria-hidden="true">/</span>
+                    <span>Viña del Mar, Chile</span>
+                  </motion.p>
 
-              <h1 className="mt-7 font-extrabold tracking-tight text-white">
-                <span className="block text-[2.1rem] leading-[1.08] sm:text-5xl lg:text-[3.4rem]">
-                  {[['¡Hola!', ''], ['Soy', ''], ['Roberto Munizaga.', 'whitespace-nowrap text-accent']].map(([w, cls], i) => (
-                    <span key={w} className="inline-block overflow-hidden pb-[0.1em] align-bottom">
-                      <motion.span
-                        initial={{ y: '110%' }}
-                        animate={{ y: 0 }}
-                        transition={{ delay: 0.15 + i * 0.1, duration: 0.9, ease: EASE }}
-                        className={`inline-block ${cls}`}
-                      >
-                        {w}
-                        {i < 2 && '\u00A0'}
-                      </motion.span>
-                    </span>
-                  ))}
-                </span>
-                <motion.span
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5, duration: 0.8, ease: EASE }}
-                  className="mt-4 block text-[1.45rem] font-bold leading-[1.2] text-[#CBD5E1] sm:text-3xl lg:text-[2.3rem]"
-                >
-                  Diseño y programo
-                  <span className="sr-only"> apps móviles, sitios web, plataformas de datos e identidades visuales </span>
-                  <span aria-hidden="true"><Rotador /></span>
-                  con foco en las personas.
-                </motion.span>
-              </h1>
+                  <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08, duration: DUR.revelar, ease: EASE }} className="mt-8 font-display text-xl font-medium text-t2 sm:text-2xl">
+                    ¡Hola! Soy <span className="text-t1">Roberto Munizaga.</span>
+                  </motion.p>
 
-              <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, duration: 0.8, ease: EASE }} className="mt-7 max-w-xl text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
-                Llevo cada proyecto de la investigación al código, y enseño diseño digital en INACAP.
-              </motion.p>
-
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.8, ease: EASE }} className="mt-9 flex flex-wrap items-center gap-4">
-                <Magnetic href="#proyectos" className="group inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 text-sm font-bold text-[#06080C] transition-shadow duration-300 hover:shadow-[0_0_36px_rgba(46,230,255,0.5)]">
-                  Ver proyectos
-                  <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
-                </Magnetic>
-                <Magnetic href="#contacto" className="group inline-flex items-center gap-3 rounded-full border border-white/15 px-7 py-3.5 text-sm font-bold text-white transition-colors duration-300 hover:border-accent hover:text-accent">
-                  Contactar
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </Magnetic>
-              </motion.div>
-
-            </div>
-
-            <div className="mt-4 lg:mt-0"><Concepto /></div>
-          </motion.div>
-
-          <motion.a
-            href="#proyectos"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.4 }}
-            className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8A97AB] md:flex"
-            aria-label="Ir a proyectos"
-          >
-            Desliza
-            <span className="relative h-10 w-px overflow-hidden bg-white/10">
-              <motion.span className="absolute left-0 top-0 h-4 w-px bg-accent" animate={{ y: [-16, 40] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }} />
-            </span>
-          </motion.a>
-        </section>
-
-        {/* ============================ PROYECTOS ============================ */}
-        <section id="proyectos" className="scroll-mt-16 py-24 md:py-32">
-          <div className="mx-auto max-w-6xl px-6">
-            <SectionHeader eyebrow="Casos de estudio" title="Proyectos destacados" text="Cada caso muestra el proceso completo: investigación, decisiones de diseño, pruebas y desarrollo." />
-            <Proyectos />
-          </div>
-        </section>
-
-        {/* ============================ SOBRE MÍ ============================ */}
-        <section id="acerca" className="scroll-mt-16 border-y border-[#1F2A3D]/50 bg-[#0A0E15] py-24 md:py-32">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="grid gap-14 lg:grid-cols-[1.1fr_1fr]">
-              <div>
-                <SectionHeader
-                  eyebrow="Sobre mí"
-                  title="Diseño, código y docencia"
-                  text="Soy diseñador integral, especializado en UX/UI y en el desarrollo de productos digitales. Diseño productos centrados en las personas, alineados con los objetivos del negocio y técnicamente viables, y los llevo hasta el front-end."
-                />
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-                  {CIFRAS.map((c, i) => (
-                    <Reveal key={c.label} delay={i * 0.1} className="flex items-center gap-4 rounded-2xl border border-[#1F2A3D] bg-[#101722] p-5 sm:block">
-                      <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-white sm:text-3xl"><Counter {...c} /></p>
-                      <p className="text-sm leading-snug text-[#94A3B8] sm:mt-2">{c.label}</p>
-                    </Reveal>
-                  ))}
-                </div>
-                <div className="mt-12 space-y-6">
-                  {SKILLS_DATA.map((g, gi) => (
-                    <Reveal key={g.category} delay={gi * 0.08}>
-                      <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-white"><g.icon className="h-4 w-4 text-accent" aria-hidden="true" />{g.category}</h3>
-                      <ul className="flex flex-wrap gap-2">
-                        {g.items.map((it) => (
-                          <motion.li key={it} whileHover={{ y: -3 }} className="cursor-default rounded-full border border-[#1F2A3D] bg-[#101722] px-3.5 py-1.5 text-sm text-[#E2E8F0] transition-colors duration-300 hover:border-accent/50 hover:text-accent">
-                            {it}
-                          </motion.li>
-                        ))}
-                      </ul>
-                    </Reveal>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <Reveal className="relative mx-auto mb-14 max-w-[280px] sm:max-w-sm lg:mx-0">
-                  <motion.div
-                    whileHover={{ rotate: -1.5, scale: 1.02 }}
-                    transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-                    className="relative overflow-hidden rounded-3xl border border-[#1F2A3D] bg-white shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)]"
-                  >
-                    <img src="/images/roberto.webp" alt="Retrato de Roberto Munizaga" width={552} height={680} loading="lazy" className="block h-auto w-full" />
-                  </motion.div>
-                  <motion.span
-                    initial={{ opacity: 0, y: 12, rotate: -4 }}
-                    whileInView={{ opacity: 1, y: 0, rotate: -4 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.4, duration: 0.6, ease: EASE }}
-                    className="absolute -bottom-4 -left-3 rounded-full bg-accent px-4 py-2 text-xs font-bold text-[#06080C] shadow-lg sm:-left-6"
-                  >
-                    Diseñador
-                  </motion.span>
-                </Reveal>
-                <Reveal>
-                  <h3 className="mb-8 text-sm font-bold uppercase tracking-[0.2em] text-accent">Formando diseñadores</h3>
-                </Reveal>
-                <ol className="relative">
-                  <motion.span
-                    initial={{ scaleY: 0 }}
-                    whileInView={{ scaleY: 1 }}
-                    viewport={{ once: true, margin: '-80px' }}
-                    transition={{ duration: 1.2, ease: EASE }}
-                    className="absolute bottom-2 left-[5px] top-2 w-px origin-top bg-gradient-to-b from-accent to-[#1F2A3D]"
-                    aria-hidden="true"
-                  />
-                  {EXPERIENCIA.map((e, i) => (
-                    <Reveal as="li" key={e.lugar} delay={0.1 + i * 0.08} className="group relative pb-9 pl-9 last:pb-0">
-                      <span className={`absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full border-2 transition-all duration-300 group-hover:scale-125 ${i === 0 ? 'border-accent bg-accent shadow-[0_0_12px_#2EE6FF]' : 'border-accent/60 bg-[#0A0E15]'}`} aria-hidden="true" />
-                      <p className="text-xs font-semibold text-[#8A97AB]">{e.periodo}</p>
-                      <p className="mt-1 text-lg font-bold text-white transition-colors duration-300 group-hover:text-accent">{e.lugar}</p>
-                      <p className="text-sm text-[#CBD5E1]">{e.rol}</p>
-                    </Reveal>
-                  ))}
-                </ol>
-              </div>
-            </div>
-
-            <div className="mt-20">
-              <Reveal>
-                <h3 className="mb-2 text-sm font-bold uppercase tracking-[0.2em] text-accent">En clases</h3>
-                <p className="mb-8 text-[15px] text-[#CBD5E1]">Sesiones online con mis grupos de diseño UX/UI.</p>
-              </Reveal>
-              <div className="grid gap-5 md:grid-cols-2">
-                {[
-                  ['clase-online-1', 'Clase online por videollamada con estudiantes de diseño UX/UI'],
-                  ['clase-online-2', 'Clase online por videollamada con otro grupo de diseño UX/UI'],
-                  ['clase-online-3', 'Presentación en clase del prototipo móvil Mamatch en Figma'],
-                  ['clase-online-4', 'Presentación en clase del contexto y la problemática de un proyecto UX/UI'],
-                ].map(([f, alt], i) => (
-                  <Reveal key={f} delay={(i % 2) * 0.12}>
-                    <motion.figure
-                      whileHover={{ y: -6 }}
-                      transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                      className="group relative overflow-hidden rounded-2xl"
-                    >
-                      <img src={`/images/${f}.webp`} alt={alt} loading="lazy" className="block w-full brightness-110 contrast-[1.08] grayscale transition-all duration-700 ease-out group-hover:scale-[1.02] group-hover:brightness-100 group-hover:contrast-100 group-hover:grayscale-0" />
-                      {/* Filtro bicolor de la marca: azul noche en las sombras y cian en las luces. Al pasar el mouse vuelve el color. */}
-                      <span className="pointer-events-none absolute inset-0 bg-accent opacity-60 mix-blend-multiply transition-opacity duration-700 group-hover:opacity-0" aria-hidden="true" />
-                      <span className="pointer-events-none absolute inset-0 bg-[#0B2A5B] opacity-60 mix-blend-lighten transition-opacity duration-700 group-hover:opacity-0" aria-hidden="true" />
-                    </motion.figure>
-                  </Reveal>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ============================ SERVICIOS ============================ */}
-        <section id="servicios" className="scroll-mt-16 py-24 md:py-32">
-          <div className="mx-auto max-w-6xl px-6">
-            <SectionHeader eyebrow="Servicios" title="Cómo puedo ayudarte" />
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6">
-              {SERVICES_DATA.map((s, i) => (
-                <Reveal key={s.id} delay={i * 0.08} className={`h-full ${i < 3 ? 'lg:col-span-2' : 'lg:col-span-3'} ${i === SERVICES_DATA.length - 1 ? 'sm:col-span-2' : ''}`}>
-                  {/* Tarjeta completa clicable: el botón "Cotizar" se estira sobre ella con ::after,
-                      así el botón solo contiene su texto (un botón no puede contener listas). */}
-                  <motion.article
-                    whileHover={{ y: -6 }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-                    className="group relative flex h-full w-full cursor-pointer flex-col rounded-3xl border border-[#1F2A3D] bg-[#101722] p-7 text-left transition-colors duration-300 hover:border-accent/50 focus-within:border-accent"
-                  >
-                    <span className="mb-6 grid h-12 w-12 place-items-center rounded-2xl border border-accent/30 bg-accent/10 text-accent transition-all duration-500 group-hover:rotate-[-8deg] group-hover:scale-110 group-hover:bg-accent group-hover:text-[#06080C]">
-                      <s.icon className="h-6 w-6" aria-hidden="true" />
-                    </span>
-                    <h3 className="text-xl font-bold tracking-tight text-white">{s.title}</h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-[#CBD5E1]">{s.description}</p>
-                    <ul className="mt-5 flex-grow space-y-2">
-                      {s.features.map((f) => (
-                        <li key={f} className="flex items-center gap-2 text-sm text-[#94A3B8]"><Check className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />{f}</li>
+                  <h1 id="titulo-hero" className="mt-4 font-display text-d-hero font-extrabold text-t1 [text-wrap:balance]">
+                    <span className="sr-only">Diseño experiencias digitales que simplifican lo complejo.</span>
+                    <span aria-hidden="true">
+                      {['Diseño experiencias', 'digitales que', 'simplifican lo complejo.'].map((linea, i) => (
+                        <span key={linea} className="block overflow-hidden pb-[0.06em]">
+                          <motion.span initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ delay: 0.15 + i * 0.08, duration: 0.65, ease: EASE }} className={`block ${i === 2 ? 'text-accent' : ''}`}>
+                            {linea}
+                          </motion.span>
+                        </span>
                       ))}
-                    </ul>
-                    <button
-                      type="button"
-                      onClick={() => handleCotizar(s.title)}
-                      aria-label={`Cotizar ${s.title}`}
-                      className="mt-7 inline-flex items-center gap-2 self-start text-sm font-bold text-accent after:absolute after:inset-0 after:rounded-3xl after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
-                    >
-                      Cotizar
-                      <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true" />
-                    </button>
-                  </motion.article>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
+                    </span>
+                  </h1>
 
-        {/* ============================ CONTACTO ============================ */}
-        <section id="contacto" className="relative scroll-mt-16 overflow-hidden border-t border-[#1F2A3D]/50 py-24 md:py-32">
-          <div className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-accent/[0.06] blur-[120px]" aria-hidden="true" />
-          <div className="relative mx-auto max-w-6xl px-6">
-            <SectionHeader eyebrow="Contacto" title="Trabajemos juntos" text="¿Tienes un proyecto en mente? Cuéntame de qué se trata y te respondo a la brevedad." />
+                  <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: DUR.revelar, ease: EASE }} className="mt-8 max-w-[36rem] text-b-lg text-t2 [text-wrap:pretty]">
+                    Soy diseñador UX/UI, desarrollador front-end y docente. Combino diseño, tecnología y pensamiento crítico para crear productos digitales útiles, intuitivos y accesibles.
+                  </motion.p>
 
-            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-              <Reveal className="lg:col-span-7">
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="relative">
-                      <input id="name" type="text" required placeholder="Nombre" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className={inputCls} />
-                      <label htmlFor="name" className={labelCls}>Nombre</label>
-                    </div>
-                    <div className="relative">
-                      <input id="email" type="email" required placeholder="Correo electrónico" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={inputCls} />
-                      <label htmlFor="email" className={labelCls}>Correo electrónico</label>
-                    </div>
-                  </div>
-                  <div className="relative">
-                    <textarea id="message" ref={messageInputRef} required rows={6} placeholder="Mensaje" value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className={`${inputCls} resize-y`} />
-                    <label htmlFor="message" className={labelCls}>Cuéntame sobre tu proyecto</label>
-                  </div>
-                  <motion.button
-                    type="submit"
-                    disabled={isSubmitting || enviado}
-                    whileTap={{ scale: 0.98 }}
-                    className={`group relative flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl px-6 py-4 text-sm font-bold transition-all duration-300 disabled:cursor-default ${enviado ? 'bg-[#3EE0A0] text-[#06080C]' : 'bg-accent text-[#06080C] hover:shadow-[0_0_30px_rgba(46,230,255,0.4)]'}`}
-                  >
-                    <AnimatePresence mode="wait" initial={false}>
-                      {enviado ? (
-                        <motion.span key="ok" initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} className="flex items-center gap-2">
-                          <Check className="h-4 w-4 stroke-[3]" /> Mensaje enviado, gracias
-                        </motion.span>
-                      ) : (
-                        <motion.span key="send" initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} className="flex items-center gap-2">
-                          {isSubmitting ? 'Enviando…' : 'Enviar mensaje'}
-                          <Send className={`h-4 w-4 transition-transform duration-300 ${isSubmitting ? 'translate-x-6 -translate-y-6 opacity-0' : 'group-hover:translate-x-1 group-hover:-translate-y-0.5'}`} />
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                  </motion.button>
-                </form>
-              </Reveal>
+                  <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, duration: DUR.revelar, ease: EASE }} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <Magnetic href="#proyectos" className="group inline-flex h-14 items-center justify-center gap-3 rounded-full bg-accent px-8 text-base font-semibold text-fondo transition-colors duration-200 hover:bg-accent-hover">
+                      Explorar proyectos
+                      <ArrowDown className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" aria-hidden="true" />
+                    </Magnetic>
+                    <a href="#acerca" className="group inline-flex h-14 items-center justify-center gap-3 rounded-full border border-line-strong px-8 text-base font-semibold text-t1 transition-colors duration-200 hover:border-t2">
+                      Conocer mi trayectoria
+                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                    </a>
+                  </motion.div>
 
-              <Reveal delay={0.1} className="space-y-3 lg:col-span-5">
-                <div className="group flex items-center gap-4 rounded-2xl border border-[#1F2A3D] bg-[#101722] p-4 transition-colors duration-300 hover:border-accent/40">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent"><Mail className="h-5 w-5" /></span>
-                  <a href={`mailto:${EMAIL}`} className="min-w-0 flex-grow">
-                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#8A97AB]">Correo</span>
-                    <span className="block truncate text-sm font-medium text-[#E2E8F0] transition-colors group-hover:text-white">{EMAIL}</span>
-                  </a>
-                  <motion.button type="button" onClick={copiarEmail} whileTap={{ scale: 0.85 }} aria-label="Copiar correo" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#8A97AB] transition-colors hover:bg-accent/10 hover:text-accent">
-                    <Copy className="h-4 w-4" />
-                  </motion.button>
-                </div>
-                <a href={TELEFONO.href} className="group flex items-center gap-4 rounded-2xl border border-[#1F2A3D] bg-[#101722] p-4 transition-colors duration-300 hover:border-accent/40">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent transition-transform duration-300 group-hover:rotate-12"><Phone className="h-5 w-5" /></span>
-                  <span>
-                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#8A97AB]">Teléfono</span>
-                    <span className="text-sm font-medium text-[#E2E8F0] transition-colors group-hover:text-white">{TELEFONO.texto}</span>
-                  </span>
-                </a>
-                <a href="https://www.instagram.com/rob_uxd/" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 rounded-2xl border border-[#1F2A3D] bg-[#101722] p-4 transition-colors duration-300 hover:border-accent/40">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent transition-transform duration-300 group-hover:scale-110"><Instagram className="h-5 w-5" /></span>
-                  <span className="flex-grow">
-                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#8A97AB]">Instagram</span>
-                    <span className="text-sm font-medium text-[#E2E8F0] transition-colors group-hover:text-white">@rob_uxd</span>
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 text-[#8A97AB] transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
-                </a>
-                <div className="flex items-center gap-4 rounded-2xl border border-[#1F2A3D] bg-[#101722] p-4">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent"><MapPin className="h-5 w-5" /></span>
-                  <span>
-                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#8A97AB]">Ubicación</span>
-                    <span className="text-sm font-medium text-[#E2E8F0]">Viña del Mar, Chile</span>
-                  </span>
+                  {/* Prueba rápida para quien tiene poco tiempo */}
+                  <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.75, duration: DUR.revelar }} className="mt-12 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[13px] text-t3">
+                    <li><span className="text-t1">7</span> casos de estudio</li>
+                    <li><span className="text-t1">+4 años</span> formando diseñadores</li>
+                    <li>Docente en <span className="text-t1">INACAP</span></li>
+                  </motion.ul>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-3">
-                  {SOCIAL_LINKS.map((s) => (
-                    <motion.a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} whileHover={{ y: -4 }} whileTap={{ scale: 0.9 }} className="grid h-12 w-12 place-items-center rounded-xl border border-[#1F2A3D] bg-[#101722] text-[#CBD5E1] transition-colors duration-300 hover:border-accent hover:text-accent">
-                      <s.icon className="h-5 w-5" />
-                    </motion.a>
+                <div className="lg:col-span-5 lg:-mr-12">
+                  <SistemaOrbital />
+                </div>
+              </motion.div>
+            </section>
+
+            {/* ============================ PROYECTOS ============================ */}
+            <section id="proyectos" className="scroll-mt-16 py-24 md:py-36">
+              <div className="contenedor">
+                <div id="titulo-proyectos">
+                  <SectionHeader indice="01" eyebrow="Casos de estudio" dimensiones={['diseno', 'tecnologia']} title="Proyectos seleccionados" text="Cada caso muestra el problema, mi rol, las decisiones de diseño y cómo se validó con personas reales." />
+                </div>
+                <Proyectos />
+              </div>
+            </section>
+
+            {/* ============================ SOBRE MÍ ============================ */}
+            <section id="acerca" className="scroll-mt-16 border-t border-line bg-surface/40 py-24 md:py-36">
+              <div className="contenedor">
+                <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+                  <div className="lg:col-span-7">
+                    <div id="titulo-acerca">
+                      <SectionHeader indice="02" eyebrow="Sobre mí" title="Diseño, código y docencia" dimensiones={['diseno', 'tecnologia', 'educacion']} />
+                    </div>
+                    <Reveal className="max-w-2xl space-y-5 text-b-lg text-t2 [text-wrap:pretty]">
+                      <p>
+                        Soy diseñador UX/UI y me especializo en productos digitales. Me interesa entender a las personas antes de dibujar una pantalla, y llevar cada decisión hasta el código.
+                      </p>
+                      <p>
+                        Diseño productos centrados en quienes los usan, alineados con los objetivos del negocio y técnicamente viables. Esa mezcla de criterio y conocimiento técnico es la misma que llevo a mis clases.
+                      </p>
+                    </Reveal>
+
+                    {/* Las tres dimensiones del sistema orbital, alrededor de un mismo propósito */}
+                    <h3 className="etiqueta mt-16">Tres dimensiones, un propósito</h3>
+                    <p className="mt-3 font-display text-xl font-bold text-t1">{PROPOSITO}</p>
+                    <ol className="mt-8 grid gap-8 sm:grid-cols-3 sm:gap-6">
+                      {DIMENSIONES.map((d, i) => (
+                        <Reveal as="li" key={d.id} delay={i * 0.06} className="relative border-t border-line pt-5">
+                          <span className="absolute -top-px left-0 h-0.5 w-12" style={{ background: d.color }} aria-hidden="true" />
+                          <span className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em]" style={{ color: d.color }}>
+                            <OrbitaMarca activas={[d.id]} size={22} /> {d.nombre}
+                          </span>
+                          <p className="mt-3 font-display text-lg font-bold leading-snug text-t1">{DIMENSIONES_TEXTO[d.id].titulo}</p>
+                          <p className="mt-2 text-[15px] leading-relaxed text-t2">{DIMENSIONES_TEXTO[d.id].d}</p>
+                        </Reveal>
+                      ))}
+                    </ol>
+                  </div>
+
+                  <div className="lg:col-span-4 lg:col-start-9">
+                    <Reveal className="relative mx-auto max-w-[340px] lg:mx-0 lg:mt-24 lg:max-w-none">
+                      <figure className="overflow-hidden rounded-[24px] border border-line bg-white">
+                        <img src="/images/roberto.webp" alt="Retrato de Roberto Munizaga" width={552} height={680} loading="lazy" className="block h-auto w-full" />
+                      </figure>
+                      <p className="mt-4 font-mono text-xs text-t3">Viña del Mar, Chile</p>
+                    </Reveal>
+                  </div>
+                </div>
+
+                {/* Cifras y herramientas: datos, no adornos */}
+                <dl className="mt-20 grid gap-px overflow-hidden rounded-[24px] border border-line bg-line sm:grid-cols-3">
+                  {CIFRAS.map((c, i) => (
+                    <Reveal key={c.label} delay={i * 0.06} className="flex flex-col gap-3 bg-fondo p-6 md:p-8">
+                      <dt className="text-[15px] leading-snug text-t2">{c.label}</dt>
+                      <dd className="order-first font-display text-5xl font-bold tracking-tight text-t1 md:text-6xl"><Counter {...c} /></dd>
+                    </Reveal>
                   ))}
-                  <a href="/CV_Roberto_Munizaga.pdf" download="CV_Roberto_Munizaga.pdf" className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl sm:ml-auto sm:w-auto border border-accent/50 px-5 text-sm font-bold text-accent transition-all duration-300 hover:bg-accent hover:text-[#06080C]">
-                    <Download className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
-                    Descargar CV
+                </dl>
+
+                <div className="mt-16 grid gap-8 md:grid-cols-3">
+                  {HERRAMIENTAS.map((h, i) => (
+                    <Reveal key={h.grupo} delay={i * 0.06}>
+                      <h3 className="etiqueta">{h.grupo}</h3>
+                      <p className="mt-3 text-[15px] leading-relaxed text-t1">{h.items}</p>
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* ============================ DOCENCIA ============================ */}
+            <section id="docencia" className="scroll-mt-16 py-24 md:py-36">
+              <div className="contenedor">
+                <div id="titulo-docencia">
+                  <SectionHeader
+                    indice="03"
+                    eyebrow="Docencia"
+                    dimensiones={['educacion']}
+                    title="Enseñar también es diseñar."
+                    text="Desde 2022 formo diseñadores UX/UI en bootcamps, programas de empleabilidad y hoy en INACAP. Preparar una clase se parece a diseñar un producto: entender a quien aprende, ordenar la información y probar qué funciona."
+                  />
+                </div>
+
+                {/* Fotografías reales en color: una principal y tres de apoyo */}
+                <div className="grid gap-4 md:grid-cols-12 md:gap-5">
+                  <Reveal className="md:col-span-8">
+                    <figure className="overflow-hidden rounded-[24px] border border-line">
+                      <img src={FOTOS_CLASES[0].src} alt={FOTOS_CLASES[0].alt} width={1200} height={500} loading="lazy" className="block aspect-[12/5] h-auto w-full object-cover" />
+                    </figure>
+                  </Reveal>
+                  <div className="grid gap-4 sm:grid-cols-3 md:col-span-4 md:grid-cols-1 md:gap-5">
+                    {FOTOS_CLASES.slice(1).map((f, i) => (
+                      <Reveal key={f.src} delay={0.06 * (i + 1)}>
+                        <figure className="overflow-hidden rounded-[18px] border border-line">
+                          <img src={f.src} alt={f.alt} width={1200} height={500} loading="lazy" className="block aspect-[12/5] h-auto w-full object-cover" />
+                        </figure>
+                      </Reveal>
+                    ))}
+                  </div>
+                </div>
+                <p className="mt-4 font-mono text-xs text-t3">Sesiones online con mis grupos de diseño UX/UI.</p>
+
+                <div className="mt-20 grid gap-10 lg:grid-cols-12">
+                  <h3 className="font-display text-d-h3 font-bold text-t1 lg:col-span-4">Dónde he enseñado</h3>
+                  <ol className="lg:col-span-8">
+                    {EXPERIENCIA.map((e, i) => (
+                      <Reveal as="li" key={e.lugar} delay={i * 0.04} className="grid gap-1 border-t border-line py-5 sm:grid-cols-12 sm:items-baseline sm:gap-6">
+                        <span className="font-mono text-[13px] text-t3 sm:col-span-3">{e.periodo}</span>
+                        <span className="font-display text-lg font-bold text-t1 sm:col-span-4">{e.lugar}</span>
+                        <span className="text-[15px] text-t2 sm:col-span-5">{e.rol}</span>
+                      </Reveal>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            </section>
+
+            {/* ============================ SERVICIOS ============================ */}
+            <section id="servicios" className="scroll-mt-16 border-t border-line bg-surface/40 py-24 md:py-36">
+              <div className="contenedor">
+                <div id="titulo-servicios">
+                  <SectionHeader indice="04" eyebrow="Servicios" dimensiones={['diseno', 'tecnologia', 'educacion']} title="Cómo puedo ayudarte" text="Dos áreas principales y otras tres que las complementan. Elige una y te escribo con una propuesta." />
+                </div>
+
+                <div className="grid gap-5 md:grid-cols-2">
+                  {SERVICIOS_PRINCIPALES.map((s, i) => (
+                    <Reveal key={s.id} delay={i * 0.06} className="h-full">
+                      <article className="group relative flex h-full flex-col rounded-[24px] border border-line bg-fondo p-7 transition-colors duration-200 focus-within:border-accent hover:border-line-strong md:p-10">
+                        <span className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em]" style={{ color: DIM[s.dimension].color }}>
+                          <OrbitaMarca activas={[s.dimension]} size={22} /> {DIM[s.dimension].nombre} · Principal
+                        </span>
+                        <h3 className="mt-4 font-display text-d-h3 font-bold text-t1">{s.title}</h3>
+                        <p className="mt-4 max-w-md text-b-lg text-t2">{s.description}</p>
+                        <ul className="mt-8 flex-grow space-y-3 border-t border-line pt-6">
+                          {s.features.map((f) => (
+                            <li key={f} className="flex items-center gap-3 text-[15px] text-t1"><Check className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />{f}</li>
+                          ))}
+                        </ul>
+                        <button
+                          type="button"
+                          onClick={() => handleCotizar(s.title)}
+                          aria-label={`Cotizar ${s.title}`}
+                          className="mt-10 inline-flex items-center gap-2 self-start text-[15px] font-semibold text-accent after:absolute after:inset-0 after:rounded-[24px] after:content-[''] focus-visible:outline-none"
+                        >
+                          Cotizar
+                          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                        </button>
+                      </article>
+                    </Reveal>
+                  ))}
+                </div>
+
+                <h3 className="etiqueta mt-16">Complementarios</h3>
+                <ul className="mt-4">
+                  {SERVICIOS_COMPLEMENTARIOS.map((s, i) => (
+                    <Reveal as="li" key={s.id} delay={i * 0.05} className="border-b border-line first:border-t">
+                      <button
+                        type="button"
+                        onClick={() => handleCotizar(s.title)}
+                        aria-label={`Cotizar ${s.title}: ${s.description}`}
+                        className="group grid w-full gap-2 py-6 text-left sm:grid-cols-12 sm:items-center sm:gap-6"
+                      >
+                        <span className="flex items-center gap-3 font-display text-xl font-bold text-t1 transition-colors duration-200 group-hover:text-accent sm:col-span-4">
+                          <OrbitaMarca activas={[s.dimension]} size={22} />
+                          {s.title}
+                        </span>
+                        <span className="text-[15px] leading-relaxed text-t2 sm:col-span-6">{s.description}</span>
+                        <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-t1 sm:col-span-2 sm:justify-end">
+                          Cotizar <ArrowRight className="h-4 w-4 text-accent transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                        </span>
+                      </button>
+                    </Reveal>
+                  ))}
+                </ul>
+              </div>
+            </section>
+
+            {/* ============================ CONTACTO ============================ */}
+            <section id="contacto" className="relative scroll-mt-16 overflow-hidden py-24 md:py-36">
+              <div className="pointer-events-none absolute -top-48 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-accent/[0.05] blur-[120px]" aria-hidden="true" />
+              <div className="contenedor relative">
+                <div id="titulo-contacto">
+                  <SectionHeader indice="05" eyebrow="Contacto" title="¿Tienes un proyecto en mente?" text="Cuéntame de qué se trata y te respondo a la brevedad. Si prefieres, escríbeme directo al correo." />
+                </div>
+
+                <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-10">
+                  <Reveal className="lg:col-span-7">
+                    {estado === 'ok' ? (
+                      <div role="status" className="rounded-[24px] border border-ok/40 bg-ok/[0.06] p-8 md:p-10">
+                        <span className="grid h-12 w-12 place-items-center rounded-full bg-ok text-fondo"><Check className="h-6 w-6" aria-hidden="true" /></span>
+                        <p className="mt-6 font-display text-2xl font-bold text-t1">Mensaje enviado. ¡Gracias!</p>
+                        <p className="mt-2 text-t2">Lo recibí en mi correo y te respondo a la brevedad.</p>
+                        <button type="button" onClick={() => setEstado('idle')} className="mt-8 text-[15px] font-semibold text-accent underline-offset-4 hover:underline">
+                          Escribir otro mensaje
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleSubmit} noValidate className="space-y-6" aria-describedby="nota-form">
+                        <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+                        <div className="grid gap-6 sm:grid-cols-2">
+                          <Campo id="name" label="Nombre" type="text" autoComplete="name" value={formData.name} onChange={cambiar('name')} onBlur={alSalir('name')} error={errores.name} />
+                          <Campo id="email" label="Correo electrónico" type="email" autoComplete="email" inputMode="email" value={formData.email} onChange={cambiar('email')} onBlur={alSalir('email')} error={errores.email} />
+                        </div>
+                        <Campo id="message" as="textarea" label="Cuéntame sobre tu proyecto" rows={6} placeholder="Qué necesitas, para cuándo y cualquier detalle que sirva." inputRef={messageInputRef} value={formData.message} onChange={cambiar('message')} onBlur={alSalir('message')} error={errores.message} />
+
+                        {estado === 'error' && (
+                          <div role="alert" className="flex gap-3 rounded-xl border border-error/40 bg-error/[0.06] p-4 text-[15px] text-t1">
+                            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-error" aria-hidden="true" />
+                            <p>
+                              No pude enviar el mensaje. Tu texto sigue aquí: inténtalo de nuevo o{' '}
+                              <a href={mailtoRespaldo} className="font-semibold text-accent underline underline-offset-4">envíalo desde tu correo</a>.
+                            </p>
+                          </div>
+                        )}
+
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                          <p id="nota-form" className="text-sm text-t3">Todos los campos son obligatorios.</p>
+                          <motion.button
+                            type="submit"
+                            disabled={estado === 'enviando'}
+                            whileTap={{ scale: 0.98 }}
+                            className="group inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-accent px-8 text-base font-semibold text-fondo transition-colors duration-200 hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70"
+                          >
+                            {estado === 'enviando' ? (
+                              <>
+                                <span className="h-4 w-4 animate-spin rounded-full border-2 border-fondo/30 border-t-fondo" aria-hidden="true" /> Enviando…
+                              </>
+                            ) : (
+                              <>
+                                Enviar mensaje
+                                <Send className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                              </>
+                            )}
+                          </motion.button>
+                        </div>
+                      </form>
+                    )}
+                  </Reveal>
+
+                  <Reveal delay={0.08} className="lg:col-span-4 lg:col-start-9">
+                    <p className="etiqueta">Escríbeme directo</p>
+                    <div className="mt-4 flex items-center gap-2">
+                      <a href={`mailto:${EMAIL}`} className="min-w-0 break-all font-display text-xl font-bold text-t1 underline-offset-4 hover:text-accent hover:underline sm:text-2xl lg:text-xl xl:text-2xl">{EMAIL}</a>
+                      <button type="button" onClick={copiarEmail} aria-label="Copiar correo" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-t2 transition-colors duration-200 hover:bg-raised hover:text-t1">
+                        <Copy className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <ul className="mt-8 border-t border-line">
+                      <li className="border-b border-line">
+                        <a href={TELEFONO.href} className="group flex min-h-[56px] items-center gap-4 text-[15px] text-t1">
+                          <Phone className="h-4 w-4 text-t3" aria-hidden="true" /> {TELEFONO.texto}
+                        </a>
+                      </li>
+                      {SOCIAL_LINKS.map((s) => (
+                        <li key={s.name} className="border-b border-line">
+                          <a href={s.url} target="_blank" rel="noopener noreferrer" className="group flex min-h-[56px] items-center gap-4 text-[15px] text-t1">
+                            <s.icon className="h-4 w-4 text-t3" aria-hidden="true" />
+                            <span className="flex-grow">{s.name} <span className="text-t3">· {s.usuario}</span></span>
+                            <span className="sr-only">(se abre en otra pestaña)</span>
+                            <ArrowUpRight className="h-4 w-4 text-t3 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
+                          </a>
+                        </li>
+                      ))}
+                      <li className="flex min-h-[56px] items-center gap-4 border-b border-line text-[15px] text-t2">
+                        <MapPin className="h-4 w-4 text-t3" aria-hidden="true" /> Viña del Mar, Chile
+                      </li>
+                    </ul>
+
+                    <a href={CV} download="CV_Roberto_Munizaga.pdf" className="group mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line-strong px-6 text-[15px] font-semibold text-t1 transition-colors duration-200 hover:border-t2">
+                      <Download className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" aria-hidden="true" />
+                      Descargar CV (PDF)
+                    </a>
+                  </Reveal>
+                </div>
+              </div>
+            </section>
+          </main>
+
+          {/* ============================ FOOTER ============================ */}
+          <footer className="border-t border-line">
+            <div className="contenedor py-14 md:py-20">
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+                <OrbitaMarca size={64} />
+                <p className="max-w-3xl font-display text-d-h3 font-bold text-t1 [text-wrap:balance]">
+                  Diseño con criterio, construyo con tecnología y comparto lo que aprendo.
+                </p>
+              </div>
+              <div className="mt-12 flex flex-col gap-8 border-t border-line pt-8 md:flex-row md:items-center md:justify-between">
+                <nav aria-label="Pie de página" className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+                  {[...NAV, { id: 'contacto', label: 'Contacto' }].map((n) => (
+                    <a key={n.id} href={`#${n.id}`} className="text-t2 transition-colors duration-200 hover:text-t1">{n.label}</a>
+                  ))}
+                  <a href={CV} download="CV_Roberto_Munizaga.pdf" className="text-t2 transition-colors duration-200 hover:text-t1">CV</a>
+                </nav>
+                <div className="flex items-center justify-between gap-6 md:justify-end">
+                  <p className="font-mono text-xs text-t3">© 2026 Roberto Munizaga · Diseñado y programado por mí</p>
+                  <a href="#inicio" className="group inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-t1 transition-colors duration-200 hover:border-line-strong">
+                    Volver arriba <ArrowUp className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden="true" />
                   </a>
                 </div>
-              </Reveal>
+              </div>
             </div>
-          </div>
-        </section>
-
-        <footer className="border-t border-[#1F2A3D]/40 pb-8 pt-8 text-center text-xs text-[#94A3B8]">
-          <p className="mx-auto max-w-6xl px-6">© 2026 Roberto Munizaga · Diseñado y desarrollado por mí</p>
-        </footer>
-
+          </footer>
         </div>
       </div>
     </MotionConfig>

@@ -19,7 +19,7 @@ export default function IonChile() {
   return (
     <main className="caso bg-[#0B0B0C] text-white">
       <section className="mx-auto max-w-6xl px-6 pb-14 pt-16 md:pt-24">
-        <h1 className="font-display text-5xl font-extrabold tracking-tight md:text-7xl">ION<span className="text-[#F0566A]"> Chile</span></h1>
+        <h1 className="font-caso text-5xl font-extrabold tracking-tight md:text-7xl">ION<span className="text-[#F0566A]"> Chile</span></h1>
         <div className="mt-8 grid gap-8 md:grid-cols-[1.4fr_1fr]">
           <p className="text-xl leading-relaxed text-[#E7E7E9] md:text-2xl">
             Diseño de marca y desarrollo de la landing page corporativa de una empresa que representa marcas de la industria de defensa en Chile.

@@ -22,7 +22,7 @@ export default function Plansat() {
       <section className="bg-[#2C0A73] text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
           <div>
-            <h1 className="font-display text-5xl font-extrabold tracking-tight md:text-6xl">PLANSAT</h1>
+            <h1 className="font-caso text-5xl font-extrabold tracking-tight md:text-6xl">PLANSAT</h1>
             <p className="mt-6 text-xl leading-relaxed text-[#EDE6FF]">
               Una plataforma abierta para comprender, analizar y actuar frente a los incendios en la Región de Ñuble.
             </p>

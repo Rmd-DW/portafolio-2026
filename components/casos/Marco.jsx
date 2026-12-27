@@ -28,7 +28,7 @@ export function Siguiente({ next }) {
       <Link href={`/proyecto/${next.slug}`} className="group mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-16 md:py-24">
         <span>
           <span className="block text-sm text-[#94A3B8]">Siguiente proyecto</span>
-          <span className="mt-2 block font-display text-3xl font-bold md:text-5xl">{next.title}</span>
+          <span className="mt-2 block font-caso text-3xl font-bold md:text-5xl">{next.title}</span>
           <span className="mt-3 block text-[16px] text-[#CBD5E1]">{next.subtitle}</span>
         </span>
         <ArrowRight className="h-10 w-10 shrink-0 text-accent transition-transform group-hover:translate-x-2" aria-hidden="true" />
