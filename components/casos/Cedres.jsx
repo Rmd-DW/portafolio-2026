@@ -1,4 +1,5 @@
 import Zoom from './Zoom';
+import CedresSitemap from './CedresSitemap';
 
 const D = '/casos/cedres';
 const SITIO = 'https://cedres.uv.cl/es/';
@@ -67,41 +68,28 @@ export default function Cedres() {
         </div>
       </section>
 
-      {/* Antes */}
-      <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-        <Antetitulo>Punto de partida</Antetitulo>
-        <H2>El sitio anterior no estaba a la altura del centro</H2>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed">
-          La versión previa no cumplía ni en lo estético ni en lo funcional: la investigación, los eventos y el equipo quedaban escondidos, y la imagen no reflejaba el rigor académico de CEDRES.
-        </p>
-        <div className="mt-12 grid items-start gap-8 md:grid-cols-2">
-          <figure>
-            <Zoom src={`${D}/antes-sitio.webp`} alt="Captura del sitio anterior de CEDRES" className="max-h-[560px] rounded-xl border border-[#DBE3EB]" imgClassName="object-top" />
-            <figcaption className="mt-3 text-sm text-[#5B6B7B]">Sitio anterior</figcaption>
-          </figure>
-          <figure>
-            <Zoom src={`${D}/antes-cedres-uv.webp`} alt="Captura de una versión aún más antigua del sitio CEDRES UV" className="max-h-[560px] rounded-xl border border-[#DBE3EB]" imgClassName="object-top" />
-            <figcaption className="mt-3 text-sm text-[#5B6B7B]">Versión más antigua</figcaption>
-          </figure>
-        </div>
-      </section>
-
       {/* Identidad */}
       <section className="bg-[#031C35] text-white">
         <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
           <Antetitulo claro>Identidad</Antetitulo>
-          <H2 claro>Una marca sobria para un centro de investigación</H2>
+          <H2 claro>Una marca creada desde cero</H2>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#DCE8F7]">
-            Renové el logo de CEDRES alrededor de un isologo en forma de C, que funciona solo en pantallas pequeñas y como favicon, y completo desde 960 px.
+            La marca de CEDRES partió desde cero y es trabajo mío. Es sobria, como pide un centro de investigación, y se arma alrededor de un isologo en forma de C que funciona solo en pantallas pequeñas y como favicon, y completo desde 960 px.
           </p>
-          <div className="mt-12 grid items-center gap-8 lg:grid-cols-[1.5fr_1fr]">
+          <div className="mx-auto mt-12 max-w-4xl">
             <Zoom src={`${D}/portada.webp`} alt="Portada del proyecto con el logo de CEDRES UV" className="rounded-xl" />
-            <figure>
-              <Zoom src={`${D}/logo-exploracion.webp`} alt="Exploración alternativa del logo en dorado y azul marino" className="rounded-xl" />
-              <figcaption className="mt-3 text-sm text-[#99BFF2]">Exploración alternativa de color</figcaption>
-            </figure>
           </div>
         </div>
+      </section>
+
+      {/* Arquitectura */}
+      <section className="mx-auto max-w-6xl px-6 pt-20 md:pt-28">
+        <Antetitulo>Arquitectura</Antetitulo>
+        <H2>El mapa del sitio ordena cada pantalla</H2>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed">
+          Definí las secciones, el orden de las pantallas y qué se abre como página, como pop-up o como enlace externo.
+        </p>
+        <CedresSitemap />
       </section>
 
       {/* Lineamientos */}
@@ -148,12 +136,12 @@ export default function Cedres() {
           <Antetitulo>Iteración</Antetitulo>
           <H2>La primera propuesta pasó por una auditoría</H2>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed">
-            Revisé la primera versión del prototipo pantalla por pantalla y anoté cada mejora con su prioridad. De ahí salió la segunda versión: menú en minúsculas, tarjetas más legibles, antetítulos y más aire.
+            Revisé la primera versión del prototipo pantalla por pantalla y anoté cada mejora con su prioridad. De ahí salió la versión publicada: menú en minúsculas, tarjetas más legibles, antetítulos y más aire.
           </p>
           <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1fr_1.4fr]">
             <figure>
-              <Zoom src={`${D}/v1-inicio.webp`} alt="Primera versión del inicio, con menú en mayúsculas y tarjetas oscuras" className="max-h-[720px] rounded-xl bg-white" imgClassName="object-top" />
-              <figcaption className="mt-3 text-sm text-[#5B6B7B]">Versión 1</figcaption>
+              <Zoom src={`${D}/publicado-inicio.webp`} alt="Inicio del sitio publicado de CEDRES, completo: hero, noticias y eventos, red internacional, proyectos, notas de opinión y contacto" className="max-h-[720px] rounded-xl bg-white" imgClassName="object-top" />
+              <figcaption className="mt-3 text-sm text-[#5B6B7B]">Sitio publicado</figcaption>
             </figure>
             <div className="space-y-8">
               <figure>
@@ -162,7 +150,7 @@ export default function Cedres() {
               </figure>
               <figure>
                 <Zoom src={`${D}/tarjetas.webp`} alt="Librería de tarjetas de noticias, proyectos y notas de opinión" className="rounded-xl bg-white" />
-                <figcaption className="mt-3 text-sm text-[#5B6B7B]">Librería de tarjetas de la versión 2</figcaption>
+                <figcaption className="mt-3 text-sm text-[#5B6B7B]">Librería de tarjetas del sitio</figcaption>
               </figure>
             </div>
           </div>

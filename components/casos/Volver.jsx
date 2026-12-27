@@ -12,7 +12,7 @@ export default function Volver() {
     <Link
       href="/#proyectos"
       onClick={(e) => { if (hayAnterior() && !e.metaKey && !e.ctrlKey) { e.preventDefault(); router.back(); } }}
-      className="group inline-flex min-h-[44px] items-center gap-2 hover:text-[#2EE6FF]"
+      className="group inline-flex min-h-[44px] items-center gap-2 hover:text-accent"
     >
       <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" /> Volver atrás
     </Link>

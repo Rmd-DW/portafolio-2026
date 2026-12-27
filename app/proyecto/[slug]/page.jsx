@@ -7,10 +7,12 @@ import Revo from '@/components/casos/Revo';
 import Cedres from '@/components/casos/Cedres';
 import Appano from '@/components/casos/Appano';
 import Anato from '@/components/casos/Anato';
+import Fave from '@/components/casos/Fave';
 
 const CASOS = {
   'ion-chile': { Caso: IonChile, sitio: 'https://www.ionchile.cl/' },
   plansat: { Caso: Plansat },
+  fave: { Caso: Fave, sitio: 'https://fave-chile.cl/', textoSitio: 'Ver avance en línea' },
   revo: { Caso: Revo, prototipo: 'https://www.figma.com/proto/w8PfseLySXzT4QqEdZbK5M/REVO?node-id=565-6703&starting-point-node-id=565%3A6703&scaling=scale-down' },
   cedres: { Caso: Cedres, sitio: 'https://cedres.uv.cl/es/' },
   appano: { Caso: Appano },
@@ -29,10 +31,10 @@ export default function ProjectPage({ params }) {
   const caso = CASOS[params.slug];
   if (!caso) return notFound();
   const i = PROJECTS_DATA.findIndex((p) => p.slug === params.slug);
-  const { Caso, sitio, prototipo } = caso;
+  const { Caso, sitio, textoSitio, prototipo } = caso;
   return (
     <>
-      <Barra sitio={sitio} prototipo={prototipo} />
+      <Barra sitio={sitio} textoSitio={textoSitio} prototipo={prototipo} />
       <Caso />
       <Siguiente next={PROJECTS_DATA[(i + 1) % PROJECTS_DATA.length]} />
     </>

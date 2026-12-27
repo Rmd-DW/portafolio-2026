@@ -8,7 +8,7 @@ import { Maximize2, X, ZoomIn } from 'lucide-react';
 export default function Zoom({ src, alt, className = '', imgClassName = '' }) {
   const [open, setOpen] = useState(false);
   const [larga, setLarga] = useState(false);
-  const [angosta, setAngosta] = useState(false);
+  const [ancho, setAncho] = useState(0);
   const ref = useRef(null);
   const marco = useRef(null);
   const img = useRef(null);
@@ -21,7 +21,7 @@ export default function Zoom({ src, alt, className = '', imgClassName = '' }) {
     const medir = () => {
       if (!marco.current || !img.current) return;
       setLarga(img.current.offsetHeight > marco.current.clientHeight + 12);
-      if (img.current.naturalWidth) setAngosta(img.current.naturalWidth < 600);
+      if (img.current.naturalWidth) setAncho(img.current.naturalWidth);
     };
     const ro = new ResizeObserver(medir);
     ro.observe(marco.current);
@@ -36,9 +36,9 @@ export default function Zoom({ src, alt, className = '', imgClassName = '' }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Ampliar imagen: ${alt}`}
-        className={`group relative block w-full cursor-zoom-in overflow-hidden ${className}`}
+        className={`group relative flex w-full flex-col justify-start cursor-zoom-in overflow-hidden ${className}`}
       >
-        <img ref={img} src={src} alt={alt} loading="lazy" className={`block w-full h-auto ${imgClassName}`} />
+        <img ref={img} src={src} alt={alt} loading="lazy" className={`block w-full h-auto shrink-0 ${imgClassName}`} />
         {larga ? (
           <span className="absolute inset-x-0 bottom-0 flex h-40 items-end justify-center bg-gradient-to-t from-white via-white/85 to-transparent pb-5">
             <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#0B1220] px-4 py-2 text-[13px] font-semibold text-white shadow-lg transition-transform duration-300 group-hover:-translate-y-1">
@@ -67,7 +67,9 @@ export default function Zoom({ src, alt, className = '', imgClassName = '' }) {
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
-          <img src={src} alt={alt} className={`mx-auto h-auto w-full rounded-lg bg-white ${angosta ? 'max-w-[460px]' : 'min-w-[900px] max-w-[1700px]'}`} />
+          <img src={src} alt={alt} className="mx-auto h-auto w-full rounded-lg bg-white"
+            /* Nunca se muestra más grande que su tamaño real, para que no se pixele. */
+            style={ancho ? { maxWidth: Math.min(ancho, ancho < 600 ? 460 : 1700), minWidth: ancho < 600 ? undefined : Math.min(ancho, 900) } : undefined} />
         </dialog>
       )}
     </>

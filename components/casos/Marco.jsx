@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Volver from './Volver';
 
 /* Encabezado y cierre comunes. El contenido de cada caso es propio. */
-export function Barra({ sitio, prototipo }) {
+export function Barra({ sitio, textoSitio = 'Ver sitio publicado', prototipo }) {
   const enlace = sitio || prototipo;
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#080B10]/95 backdrop-blur-md">
@@ -13,7 +13,7 @@ export function Barra({ sitio, prototipo }) {
         </Link>
         <nav className="flex items-center gap-6 text-sm font-semibold text-white">
           {enlace && <a href={enlace} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-1.5 hover:underline sm:inline-flex">
-            {sitio ? 'Ver sitio publicado' : 'Abrir prototipo'} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            {sitio ? textoSitio : 'Abrir prototipo'} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>}
           <Volver />
         </nav>
@@ -31,7 +31,7 @@ export function Siguiente({ next }) {
           <span className="mt-2 block font-display text-3xl font-bold md:text-5xl">{next.title}</span>
           <span className="mt-3 block text-[16px] text-[#CBD5E1]">{next.subtitle}</span>
         </span>
-        <ArrowRight className="h-10 w-10 shrink-0 text-[#2EE6FF] transition-transform group-hover:translate-x-2" aria-hidden="true" />
+        <ArrowRight className="h-10 w-10 shrink-0 text-accent transition-transform group-hover:translate-x-2" aria-hidden="true" />
       </Link>
       <div className="mx-auto max-w-6xl border-t border-white/10 px-6 py-8 text-xs text-[#94A3B8]">© 2026 Roberto Munizaga</div>
     </footer>

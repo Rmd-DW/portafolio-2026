@@ -1,6 +1,7 @@
 import { Play } from 'lucide-react';
 import Zoom from './Zoom';
 import AtlasDemo from './AtlasDemo';
+import { Investigacion, Arquitectura, Laboratorio } from './ProcesoAnato';
 
 const D = '/casos/anato';
 // El atlas pesa demasiado para el visor móvil de Figma: el celular abre la versión liviana.
@@ -156,6 +157,8 @@ export default function Anato() {
         </div>
       </section>
 
+      <Investigacion />
+
       {/* Propuesta */}
       <section className="bg-[#F0EBFF]">
         <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
@@ -238,6 +241,8 @@ export default function Anato() {
         </div>
       </section>
 
+      <Arquitectura />
+
       {/* Proceso */}
       <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <Ante>Proceso</Ante>
@@ -258,7 +263,8 @@ export default function Anato() {
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[#52607C]">
             Participaron 24 personas: 9 por enlace y 15 en laboratorio. Casi todas completaron las tareas, pero los clics errados mostraron dónde estaba la dificultad.
           </p>
-          <div className="mt-12 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
+          <Laboratorio />
+          <div className="mt-14 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
             <div>
               <div className="flex gap-6 text-sm text-[#52607C]" aria-hidden="true">
                 <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-[#7352F6]" />Éxito</span>
